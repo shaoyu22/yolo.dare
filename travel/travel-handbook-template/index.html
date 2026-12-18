@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Travel Handbook Template — 旅遊手冊模板</title>
+<meta name="description" content="Offline-first travel handbook template with itinerary, expense tracking and bill splitting.">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#20302c;--muted:#6b7a74;--teal:#0f766e;--amber:#b45309;--green:#15803d;--purple:#7c3aed;--line:#e3ded2;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 18px 14px;max-width:760px;margin:auto}
+.badge{display:inline-block;background:#ccfbf1;color:#115e59;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+h1{margin:10px 0 4px;font-size:30px;line-height:1.2}.sub{color:var(--muted);line-height:1.6}
+main{max-width:760px;margin:auto;padding:0 14px 90px}
+nav.tabs{position:sticky;top:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;z-index:5}
+nav.tabs button{flex:1;padding:12px;border:1px solid var(--line);background:#fff;border-radius:999px;font-size:16px;font-weight:700}
+nav.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.day h2{margin:0 0 4px;font-size:20px}.day .date{color:var(--muted);font-size:13px;margin-bottom:10px}
+.stop{border-left:5px solid #cbd5e1;padding:10px 12px;margin:8px 0;background:#fafaf7;border-radius:10px}
+.stop.optional{border-color:var(--amber);border-style:dashed}.stop.actual{border-color:var(--green);background:#f0fdf4}.stop.spontaneous{border-color:var(--purple);background:#f5f3ff}
+.stop b{font-size:16px}.meta{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.5}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#e2e8f0;margin-left:6px;vertical-align:2px}
+.chip.optional{background:#fef3c7;color:var(--amber)}.chip.actual{background:#dcfce7;color:var(--green)}.chip.spontaneous{background:#ede9fe;color:var(--purple)}
+button.act{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;margin:6px 6px 0 0;font-size:13px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:#40534c}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.primary{width:100%;padding:13px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:16px;font-weight:800;margin-top:14px}
+.secondary{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px;font-weight:700;margin-top:10px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;gap:6px;align-items:center;background:#f1f5f4;padding:8px 10px;border-radius:999px;margin:0;font-weight:600}
+.checks input{width:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.pos{color:var(--green);font-weight:700}.neg{color:#b91c1c;font-weight:700}
+.settle{background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:12px;line-height:1.8}
+.small{font-size:13px;color:var(--muted);line-height:1.6}.hidden{display:none}
+.legend{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+footer{max-width:760px;margin:auto;padding:0 18px 40px;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">範例資料 · 可直接改成你的旅行</span>
+  <h1 id="tripTitle">京都三日旅遊手冊（範例）</h1>
+  <div class="sub" id="tripSub">離線可用 · 行程、記帳與朋友分帳都在同一頁。資料只存在這台裝置的瀏覽器裡。</div>
+</header>
+<main>
+  <nav class="tabs">
+    <button data-tab="plan" class="on">行程</button>
+    <button data-tab="money">記帳分帳</button>
+    <button data-tab="settings">設定／匯出</button>
+  </nav>
+
+  <section id="tab-plan">
+    <div class="card">
+      <div class="legend"><span>▍預定</span><span style="color:var(--amber)">▍備選</span><span style="color:var(--green)">▍實際去了</span><span style="color:var(--purple)">▍臨時決定</span></div>
+      <p class="small">點「標為實際去了」會變綠色；臨時加的行程選「臨時決定」會變紫色，事後回顧一眼就分得出來。</p>
+    </div>
+    <div id="days"></div>
+    <div class="card">
+      <h2 style="margin-top:0">新增行程點</h2>
+      <div class="grid">
+        <div><label>哪一天</label><select id="stopDay"></select></div>
+        <div><label>時間</label><input id="stopTime" placeholder="例如 14:30"></div>
+      </div>
+      <label>名稱</label><input id="stopTitle" placeholder="例如 嵐山竹林">
+      <label>類型</label>
+      <select id="stopType"><option value="planned">預定</option><option value="optional">備選</option><option value="spontaneous">臨時決定</option></select>
+      <label>備註（交通、費用、連結都可以）</label><input id="stopNote" placeholder="例如 巴士 20 分鐘，門票 ¥500">
+      <button class="primary" id="addStop">加入行程</button>
+    </div>
+  </section>
+
+  <section id="tab-money" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">旅伴</h2>
+      <div id="members" class="checks"></div>
+      <div class="grid">
+        <div><label>新增旅伴</label><input id="newMember" placeholder="名字"></div>
+        <div><label>&nbsp;</label><button class="secondary" id="addMember" style="margin-top:0">加入旅伴</button></div>
+      </div>
+      <p class="small">刪除旅伴前，請先確認沒有帳記在他名下；範例版會直接擋下，避免結算錯亂。</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">新增一筆</h2>
+      <div class="grid">
+        <div><label>項目</label><input id="expTitle" placeholder="例如 晚餐、計程車、門票"></div>
+        <div><label>分類</label><select id="expCat"><option>餐飲</option><option>交通</option><option>住宿</option><option>門票活動</option><option>購物</option><option>其他</option></select></div>
+        <div><label>總金額</label><input id="expAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label>幣別</label><select id="expCurrency"><option>JPY</option><option>TWD</option><option>THB</option><option>USD</option><option>EUR</option><option>KRW</option></select></div>
+        <div><label>誰先付</label><select id="expPayer"></select></div>
+        <div><label>已付訂金（選填，包含在總金額內）</label><input id="expDeposit" type="number" min="0" step="0.01" placeholder="0"></div>
+      </div>
+      <label>誰要分攤（預設全員平均）</label>
+      <div id="expParticipants" class="checks"></div>
+      <button class="primary" id="addExpense">記下這筆</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">結算</h2>
+      <div id="settlement"></div>
+      <p class="small">不同幣別分開結算，不自動換匯，避免匯率爭議。訂金只作紀錄，結算以總金額與付款人為準；尾款還沒付的項目請在備註或項目名稱標明。</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">所有支出</h2>
+      <div id="expenses"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">改成你的旅行</h2>
+      <label>旅行標題</label><input id="setTitle">
+      <label>副標題</label><input id="setSub">
+      <button class="primary" id="saveSettings">儲存標題</button>
+      <p class="small">不用改程式碼：在這頁改標題、加行程點、加旅伴、記帳，重新整理後都還在（localStorage）。</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">匯出／匯入／分享</h2>
+      <button class="secondary" id="exportJson">匯出 JSON（備份或傳給旅伴）</button>
+      <label>匯入 JSON</label><input id="importJson" type="file" accept="application/json">
+      <button class="secondary" id="copySummary">複製結算摘要</button>
+      <button class="secondary" id="resetDemo">回到範例資料</button>
+      <p class="small">注意：這是單機版，每台裝置各存一份，不會即時同步。多人即時共編是下一版需要後端或同步服務的部分，README 有寫清楚。</p>
+    </div>
+  </section>
+</main>
+<footer>Travel Handbook Template · 範例資料不含任何真實行程、住宿或付款資訊。公開分享前，請確認你自己的版本沒有訂房編號、email 或尚未出發的住宿日期。</footer>
+
+<script>
+const KEY='travel-handbook-template-v2';
+const demo=()=>({
+  title:'京都三日旅遊手冊（範例）',
+  sub:'離線可用 · 行程、記帳與朋友分帳都在同一頁。資料只存在這台裝置的瀏覽器裡。',
+  members:['小明','小美','阿哲'],
+  days:[
+    {label:'Day 1',date:'抵達日',stops:[
+      {time:'10:00',title:'抵達機場，前往市區',type:'planned',note:'範例：機場巴士約 80 分鐘'},
+      {time:'15:00',title:'老街散步',type:'planned',note:'範例備註：步行可到'},
+      {time:'18:30',title:'夜市晚餐',type:'optional',note:'有體力再去'}]},
+    {label:'Day 2',date:'景點日',stops:[
+      {time:'09:00',title:'主要景點',type:'planned',note:'範例：建議早到避開人潮'},
+      {time:'14:00',title:'咖啡店休息',type:'spontaneous',note:'範例：臨時決定用紫色標示'}]},
+    {label:'Day 3',date:'返程日',stops:[
+      {time:'11:00',title:'退房、寄放行李',type:'planned',note:''},
+      {time:'16:00',title:'前往機場',type:'planned',note:'範例：預留交通緩衝'}]}
+  ],
+  expenses:[
+    {title:'範例晚餐',cat:'餐飲',amount:9000,currency:'JPY',payer:'小明',participants:['小明','小美','阿哲'],deposit:0},
+    {title:'範例計程車（兩人分攤）',cat:'交通',amount:2400,currency:'JPY',payer:'小美',participants:['小美','阿哲'],deposit:0},
+    {title:'範例活動訂金',cat:'門票活動',amount:12000,currency:'JPY',payer:'阿哲',participants:['小明','小美','阿哲'],deposit:4000}
+  ]
+});
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||demo()}catch(e){state=demo()}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,c)=>c+' '+Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['plan','money','settings'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+});
+function render(){
+  $('tripTitle').textContent=state.title;$('tripSub').textContent=state.sub;
+  $('setTitle').value=state.title;$('setSub').value=state.sub;
+  $('days').innerHTML=state.days.map((d,di)=>`<div class="card day"><h2>${esc(d.label)}</h2><div class="date">${esc(d.date)}</div>${
+    d.stops.map((s,si)=>`<div class="stop ${esc(s.type)}"><b>${esc(s.time)} ${esc(s.title)}</b><span class="chip ${esc(s.type)}">${{planned:'預定',optional:'備選',actual:'實際去了',spontaneous:'臨時決定'}[s.type]||esc(s.type)}</span>
+    ${s.note?`<div class="meta">${esc(s.note)}</div>`:''}
+    <button class="act" onclick="toggleActual(${di},${si})">${s.type==='actual'?'改回預定':'標為實際去了'}</button>
+    <button class="act" onclick="delStop(${di},${si})">刪除</button></div>`).join('')||'<p class="small">這天還沒有行程點。</p>'
+  }</div>`).join('');
+  $('stopDay').innerHTML=state.days.map((d,i)=>`<option value="${i}">${esc(d.label)}（${esc(d.date)}）</option>`).join('');
+  $('members').innerHTML=state.members.map(m=>`<label>${esc(m)} <button class="act" style="margin:0" onclick="delMember('${esc(m)}')">✕</button></label>`).join('');
+  $('expPayer').innerHTML=state.members.map(m=>`<option>${esc(m)}</option>`).join('');
+  $('expParticipants').innerHTML=state.members.map(m=>`<label><input type="checkbox" value="${esc(m)}" checked>${esc(m)}</label>`).join('');
+  renderMoney();
+}
+window.toggleActual=(di,si)=>{const s=state.days[di].stops[si];s.type=s.type==='actual'?'planned':'actual';save()};
+window.delStop=(di,si)=>{state.days[di].stops.splice(si,1);save()};
+window.delMember=m=>{
+  if(state.expenses.some(e=>e.payer===m||e.participants.includes(m))){alert('這位旅伴已有帳目，先刪掉或改掉相關支出再移除。');return}
+  state.members=state.members.filter(x=>x!==m);save();
+};
+window.delExpense=i=>{state.expenses.splice(i,1);save()};
+$('addStop').onclick=()=>{
+  const title=$('stopTitle').value.trim();if(!title){alert('先填行程名稱');return}
+  state.days[Number($('stopDay').value)].stops.push({time:$('stopTime').value.trim(),title,type:$('stopType').value,note:$('stopNote').value.trim()});
+  $('stopTitle').value='';$('stopNote').value='';save();
+};
+$('addMember').onclick=()=>{
+  const m=$('newMember').value.trim();if(!m||state.members.includes(m))return;
+  state.members.push(m);$('newMember').value='';save();
+};
+$('addExpense').onclick=()=>{
+  const title=$('expTitle').value.trim(),amount=Number($('expAmount').value);
+  const participants=[...document.querySelectorAll('#expParticipants input:checked')].map(x=>x.value);
+  if(!title||!(amount>0)||!participants.length){alert('項目、金額、分攤人都要填');return}
+  state.expenses.push({title,cat:$('expCat').value,amount,currency:$('expCurrency').value,payer:$('expPayer').value,participants,deposit:Number($('expDeposit').value)||0});
+  $('expTitle').value='';$('expAmount').value='';$('expDeposit').value='';save();
+};
+function settleByCurrency(){
+  const by={};
+  state.expenses.forEach(e=>{
+    by[e.currency]=by[e.currency]||{};
+    state.members.forEach(m=>{by[e.currency][m]=by[e.currency][m]||{paid:0,share:0}});
+    if(!by[e.currency][e.payer])by[e.currency][e.payer]={paid:0,share:0};
+    by[e.currency][e.payer].paid+=e.amount;
+    const each=e.amount/e.participants.length;
+    e.participants.forEach(m=>{if(!by[e.currency][m])by[e.currency][m]={paid:0,share:0};by[e.currency][m].share+=each});
+  });
+  return by;
+}
+function transfers(net){
+  const debtors=Object.entries(net).filter(([,v])=>v<-0.005).map(([m,v])=>[m,-v]).sort((a,b)=>b[1]-a[1]);
+  const creditors=Object.entries(net).filter(([,v])=>v>0.005).map(([m,v])=>[m,v]).sort((a,b)=>b[1]-a[1]);
+  const out=[];let i=0,j=0;
+  while(i<debtors.length&&j<creditors.length){
+    const pay=Math.min(debtors[i][1],creditors[j][1]);
+    out.push([debtors[i][0],creditors[j][0],pay]);
+    debtors[i][1]-=pay;creditors[j][1]-=pay;
+    if(debtors[i][1]<0.005)i++;if(creditors[j][1]<0.005)j++;
+  }
+  return out;
+}
+function summaryText(){
+  const by=settleByCurrency();let lines=[state.title+' 結算摘要'];
+  Object.entries(by).forEach(([cur,people])=>{
+    const net={};Object.entries(people).forEach(([m,v])=>net[m]=v.paid-v.share);
+    lines.push('['+cur+']');
+    transfers(net).forEach(([a,b,n])=>lines.push(`${a} → ${b}：${fmt(Math.round(n*100)/100,cur)}`));
+    if(!transfers(net).length)lines.push('已結清');
+  });
+  return lines.join('\n');
+}
+function renderMoney(){
+  const by=settleByCurrency();
+  $('settlement').innerHTML=Object.keys(by).length?Object.entries(by).map(([cur,people])=>{
+    const net={};Object.entries(people).forEach(([m,v])=>net[m]=v.paid-v.share);
+    const rows=Object.entries(people).map(([m,v])=>`<tr><td>${esc(m)}</td><td>${fmt(v.paid,cur)}</td><td>${fmt(Math.round(v.share*100)/100,cur)}</td><td class="${net[m]>=0?'pos':'neg'}">${net[m]>=0?'+':'−'}${fmt(Math.abs(Math.round(net[m]*100)/100),cur)}</td></tr>`).join('');
+    const tr=transfers(net).map(([a,b,n])=>`${esc(a)} → ${esc(b)}：<b>${fmt(Math.round(n*100)/100,cur)}</b>`).join('<br>')||'已結清，不用轉帳。';
+    return `<h3>${esc(cur)}</h3><table><tr><th>旅伴</th><th>已付</th><th>應分攤</th><th>淨額</th></tr>${rows}</table><div class="settle" style="margin-top:10px">${tr}</div>`;
+  }).join(''):'<p class="small">還沒有支出。</p>';
+  $('expenses').innerHTML=state.expenses.length?state.expenses.map((e,i)=>`<div class="stop"><b>${esc(e.title)}</b><span class="chip">${esc(e.cat)}</span>
+    <div class="meta">${fmt(e.amount,e.currency)} · ${esc(e.payer)} 先付 · 分攤：${e.participants.map(esc).join('、')}（每人 ${fmt(Math.round(e.amount/e.participants.length*100)/100,e.currency)}）${e.deposit?` · 已付訂金 ${fmt(e.deposit,e.currency)}，尾款 ${fmt(e.amount-e.deposit,e.currency)}`:''}</div>
+    <button class="act" onclick="delExpense(${i})">刪除</button></div>`).join(''):'<p class="small">還沒有支出。</p>';
+}
+$('saveSettings').onclick=()=>{state.title=$('setTitle').value.trim()||state.title;state.sub=$('setSub').value.trim();save();alert('已儲存')};
+$('exportJson').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  a.download='travel-handbook.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('importJson').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text());if(!data.days||!data.members||!data.expenses)throw new Error('bad');state=data;save();alert('匯入完成')}
+  catch(err){alert('這個檔案不是有效的旅遊手冊 JSON')}
+};
+$('copySummary').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());alert('結算摘要已複製')}catch(e){prompt('複製這段結算摘要',summaryText())}};
+$('resetDemo').onclick=()=>{if(confirm('確定回到範例資料？目前這台裝置的修改會被清掉。')){state=demo();save()}};
+render();
+</script>
+</body>
+</html>
