@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>普吉拷叻行程</title>
+<style>
+  :root{
+    --bg:#eef4f4; --card:#ffffff; --ink:#0e262c; --muted:#48636b;
+    --teal:#0a5c66; --teal-deep:#073f47; --teal-soft:#e0efef;
+    --coral:#c2410c; --coral-soft:#fdeee4;
+    --walk:#14663c; --walk-soft:#e2f2e7;
+    --night:#16283f; --night-ink:#e8f0fa;
+    --opt:#92600a; --opt-soft:#fdf3dd; --opt-line:#d9a441;
+    --spont:#6d28d9; --spont-soft:#f0e9fd;
+    --line:#b9d2d4; --border:#d5e3e4;
+    --shadow:0 1px 3px rgba(7,63,71,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1619; --card:#16242a; --ink:#eaf3f4; --muted:#a7bfc5;
+      --teal:#2e93a3; --teal-deep:#0d3038; --teal-soft:#17363d;
+      --coral:#f0935c; --coral-soft:#3a2417;
+      --walk:#5fc98d; --walk-soft:#173325;
+      --night:#1d3350; --night-ink:#e8f0fa;
+      --opt:#f0c46c; --opt-soft:#33270f; --opt-line:#a87e2e;
+      --spont:#c4a7f5; --spont-soft:#2b1f47;
+      --line:#2c4a51; --border:#274148;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    font-size:17px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
+
+  /* ---------- header ---------- */
+  header{
+    background:var(--teal-deep);color:#fff;
+    padding:20px 14px 16px;
+  }
+  header .inner{max-width:720px;margin:0 auto}
+  header h1{margin:0;font-size:27px;letter-spacing:.02em}
+  header p{margin:4px 0 0;font-size:15px;opacity:.88}
+  .head-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .head-chips span{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;
+  }
+
+  /* ---------- day tabs ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:20;background:var(--bg);
+    padding:10px 14px 8px;
+  }
+  nav.tabs .grid{
+    max-width:720px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+  }
+  @media (max-width:480px){
+    nav.tabs .grid{gap:6px}
+    .tab .d{font-size:15.5px}
+    .tab .w{font-size:12px}
+  }
+  .tab{
+    appearance:none;border:1.5px solid var(--border);background:var(--card);
+    color:var(--ink);border-radius:14px;cursor:pointer;
+    min-height:58px;padding:6px 2px;font:inherit;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  }
+  .tab .d{font-size:18px;font-weight:800;line-height:1.15}
+  .tab .w{font-size:13px;color:var(--muted);line-height:1.2}
+  .tab[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .tab[aria-selected="true"] .w{color:rgba(255,255,255,.85)}
+  .tab .today-dot{
+    width:7px;height:7px;border-radius:50%;background:var(--coral);
+    margin-top:3px;display:none;
+  }
+  .tab.is-today .today-dot{display:block}
+  .tab[aria-selected="true"] .today-dot{background:#ffb38a}
+
+  /* ---------- day header ---------- */
+  .day-head{margin:14px 0 4px}
+  .day-head h2{margin:0;font-size:24px;line-height:1.3}
+  .day-head .sub{color:var(--muted);font-size:15px;margin-top:2px}
+  .day-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .fact{
+    background:var(--card);border:1.5px solid var(--border);border-radius:12px;
+    padding:7px 12px;font-size:15px;box-shadow:var(--shadow);
+  }
+  .fact b{color:var(--teal)}
+  .fact.cash{border-color:var(--coral);background:var(--coral-soft)}
+  .fact.cash b{color:var(--coral)}
+
+  /* ---------- timeline ---------- */
+  .timeline{position:relative;margin-top:18px}
+  .timeline::before{
+    content:"";position:absolute;top:10px;bottom:10px;left:79px;width:3px;
+    background:var(--line);border-radius:2px;
+  }
+  .row{display:flex;gap:0;position:relative}
+  .row + .row{margin-top:12px}
+  .time{
+    width:64px;flex:0 0 64px;text-align:right;padding:14px 10px 0 0;
+    font-size:15.5px;font-weight:800;color:var(--teal);
+    white-space:pre-line;line-height:1.3;font-variant-numeric:tabular-nums;
+  }
+  .time small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+  .dot{
+    flex:0 0 32px;display:flex;justify-content:center;padding-top:18px;position:relative;z-index:1;
+  }
+  .dot i{
+    width:15px;height:15px;border-radius:50%;background:var(--card);
+    border:3.5px solid var(--teal);display:block;
+  }
+  .row.leg .dot{padding-top:16px}
+  .row.leg .dot i{width:11px;height:11px;border-width:3px;border-color:var(--muted);background:var(--bg)}
+  .row.leg.walk .dot i{border-color:var(--walk)}
+  .body{flex:1;min-width:0}
+
+  .stop{
+    background:var(--card);border:1.5px solid var(--border);border-radius:16px;
+    padding:13px 15px;box-shadow:var(--shadow);
+  }
+  .stop h3{margin:0;font-size:18.5px;line-height:1.35}
+  .stop p{margin:5px 0 0;color:var(--muted);font-size:15.5px}
+  .stop .addr{font-size:14.5px;word-break:break-word}
+  .stop.night{background:var(--night);border-color:var(--night);color:var(--night-ink)}
+  .stop.night p{color:#b9cbe2}
+  .stop.next-up{border-color:var(--coral);border-width:2.5px}
+  .stop.opt{background:var(--opt-soft);border:2px dashed var(--opt-line);box-shadow:none}
+  .stop.opt h3{color:var(--opt)}
+  .row.opt .time{color:var(--opt)}
+  .row.opt .dot i{border-color:var(--opt-line);background:var(--opt-soft)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .tag{
+    font-size:13.5px;font-weight:700;border-radius:999px;padding:3px 10px;
+    background:var(--teal-soft);color:var(--teal);
+  }
+  .tag.cash{background:var(--coral-soft);color:var(--coral)}
+  .tag.paid{background:var(--walk-soft);color:var(--walk)}
+  .tag.next{background:var(--coral);color:#fff}
+  .tag.opt{background:var(--opt);color:#fff}
+  .copy-btn{
+    margin-top:10px;appearance:none;font:inherit;font-size:14.5px;font-weight:700;
+    background:var(--teal-soft);color:var(--teal);border:1.5px solid var(--teal);
+    border-radius:10px;min-height:42px;padding:8px 14px;cursor:pointer;
+  }
+
+  /* transport leg */
+  .leg-card{
+    border:2px dashed var(--line);border-radius:16px;padding:11px 14px;
+    background:transparent;
+  }
+  .row.leg.walk .leg-card{border-color:var(--walk);background:var(--walk-soft)}
+  .leg-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .leg-ico{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    background:var(--teal-soft);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .row.leg.walk .leg-ico{background:var(--card);color:var(--walk)}
+  .leg-ico svg{width:20px;height:20px}
+  .leg-title{font-weight:800;font-size:16.5px}
+  .leg-meta{margin-top:6px;font-size:15px;color:var(--muted)}
+  .leg-meta b{color:var(--ink)}
+  .walk-verdict{
+    display:inline-block;margin-top:8px;font-size:14.5px;font-weight:800;
+    border-radius:999px;padding:4px 12px;
+  }
+  .walk-verdict.yes{background:var(--walk);color:#fff}
+  .walk-verdict.no{background:var(--coral-soft);color:var(--coral);border:1.5px solid var(--coral)}
+  .leg-opts{display:grid;gap:8px;margin-top:9px}
+  .leg-opt{
+    background:var(--card);border:1.5px solid var(--border);border-radius:12px;
+    padding:9px 12px;font-size:15px;
+  }
+  .leg-opt b{color:var(--teal)}
+
+  /* pack + nearby spots */
+  .day-sec{margin-top:24px}
+  .day-sec h2{font-size:20px;margin:0 0 10px}
+  .day-sec .hint{color:var(--muted);font-size:14px;font-weight:600;margin-left:8px}
+  .pack-list{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:6px 15px;box-shadow:var(--shadow)}
+  .pack-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border);font-size:16px;cursor:pointer}
+  .pack-item:first-child{border-top:none}
+  .pack-item input{width:24px;height:24px;flex:0 0 24px;accent-color:var(--teal);cursor:pointer}
+  .pack-item:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+  .spot-list{list-style:none;margin:0;padding:0;background:var(--opt-soft);border:2px dashed var(--opt-line);border-radius:16px;overflow:hidden}
+  .spot-list li{padding:12px 15px;border-top:1px solid var(--opt-line);font-size:15.5px}
+  .spot-list li:first-child{border-top:none}
+  .spot-list b{color:var(--opt)}
+  .spot-list .when{float:right;font-weight:800;color:var(--opt);font-size:14px;margin-left:10px}
+
+  /* prev / next */
+  .day-nav{display:flex;gap:10px;margin-top:26px}
+  .day-nav button{
+    flex:1;appearance:none;font:inherit;font-weight:800;font-size:16px;
+    min-height:54px;border-radius:14px;cursor:pointer;
+    border:1.5px solid var(--teal);background:var(--card);color:var(--teal);
+    padding:10px 8px;
+  }
+  .day-nav button.primary{background:var(--teal);color:#fff}
+  .day-nav button:disabled{opacity:.35;cursor:default}
+
+  /* ---------- costs ---------- */
+  .cost-sec{margin-top:22px}
+  .cost-sec h2{font-size:21px;margin:0 0 10px}
+  .cost-list{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .cost-row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:12px 15px;border-top:1px solid var(--border);
+  }
+  .cost-row:first-child{border-top:none}
+  .cost-row .name{font-size:16px}
+  .cost-row .name small{display:block;color:var(--muted);font-size:13.5px;margin-top:1px}
+  .cost-row .amt{font-weight:800;font-size:16.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cost-row .amt.paid{color:var(--walk)}
+  .cost-row .amt.unpaid{color:var(--coral)}
+  .envelopes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .env{
+    background:var(--coral-soft);border:1.5px solid var(--coral);border-radius:14px;
+    padding:11px 8px;text-align:center;
+  }
+  .env .n{font-size:14px;font-weight:700;color:var(--coral)}
+  .env .a{font-size:19px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .note{
+    background:var(--card);border:1.5px solid var(--border);border-radius:16px;
+    padding:13px 15px;font-size:15.5px;box-shadow:var(--shadow);
+  }
+  .note p{margin:0}
+  .note p + p{margin-top:8px}
+  .walk-list{list-style:none;margin:0;padding:0;background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .walk-list li{
+    display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+    padding:12px 15px;border-top:1px solid var(--border);font-size:15.5px;
+  }
+  .walk-list li:first-child{border-top:none}
+  .walk-list .dist{font-weight:800;color:var(--walk);white-space:nowrap}
+  .remind{list-style:none;margin:0;padding:0}
+  .remind li{
+    background:var(--card);border:1.5px solid var(--border);border-radius:14px;
+    padding:12px 15px;margin-top:8px;font-size:15.5px;box-shadow:var(--shadow);
+  }
+  .remind b{color:var(--teal)}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:13.5px}
+
+  /* ---------- packing list ---------- */
+  .pack-progress{font-weight:800;color:var(--teal)}
+  .amenity-list{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .amenity{padding:12px 15px;border-top:1px solid var(--border)}
+  .amenity:first-child{border-top:none}
+  .amenity b{font-size:16.5px}
+  .amenity .when{float:right;font-weight:800;color:var(--teal);font-size:14px;margin-left:10px}
+  .amenity p{margin:3px 0 0;color:var(--muted);font-size:15px}
+  .conclusion{
+    background:var(--walk-soft);border:1.5px solid var(--walk);border-radius:16px;
+    padding:13px 15px;font-size:15.5px;margin-top:10px;
+  }
+  .conclusion p{margin:0}
+  .conclusion p + p{margin-top:8px}
+  .conclusion b{color:var(--walk)}
+
+  @media (max-width:380px){
+    .timeline::before{left:69px}
+    .time{width:54px;flex-basis:54px;font-size:14.5px;padding-right:8px}
+    .envelopes{grid-template-columns:1fr}
+    .env{display:flex;justify-content:space-between;align-items:center;padding:11px 15px}
+    .env .a{margin-top:0}
+  }
+  /* handbook cover */
+  header .route{margin-top:10px;font-size:15px;font-weight:700;letter-spacing:.04em}
+  header .route span{opacity:.65;font-weight:400}
+  /* actual-visited toggle + note */
+  .visited-btn{margin-top:10px;appearance:none;font:inherit;font-size:14.5px;font-weight:800;border-radius:999px;min-height:42px;padding:8px 16px;cursor:pointer;background:var(--card);color:var(--muted);border:1.5px dashed var(--border)}
+  .visited-btn.yes{background:var(--walk);border:1.5px solid var(--walk);color:#fff}
+  .visited-btn.no{background:var(--coral-soft);border:1.5px solid var(--coral);color:var(--coral)}
+  .stop.skipped h3{color:var(--muted);text-decoration:line-through}
+  .day-note{width:100%;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:13px 15px;min-height:96px;resize:vertical;box-shadow:var(--shadow)}
+  .saved-hint{color:var(--walk);font-size:13.5px;font-weight:700;margin-left:8px}
+  /* van timetable */
+  .tt-list{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .tt{padding:13px 15px;border-top:1px solid var(--border)}
+  .tt:first-child{border-top:none}
+  .tt b{font-size:16.5px}
+  .tt .when{float:right;font-weight:800;color:var(--teal);font-size:14px;margin-left:10px}
+  .tt p{margin:4px 0 0;color:var(--muted);font-size:15px}
+  .tt-times{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tt-times span{background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:14.5px;border-radius:999px;padding:4px 12px;font-variant-numeric:tabular-nums}
+  .tt-times span.rec{background:var(--teal);color:#fff}
+  /* expense tracker */
+  .exp-form{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:14px 15px;box-shadow:var(--shadow);display:grid;gap:10px}
+  .exp-form label{font-size:14px;font-weight:700;color:var(--muted);display:grid;gap:4px}
+  .exp-form input,.exp-form select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+  .exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:420px){.exp-grid{grid-template-columns:1fr}}
+  .exp-submit{appearance:none;font:inherit;font-weight:800;font-size:16px;min-height:50px;border-radius:12px;border:none;background:var(--teal);color:#fff;cursor:pointer}
+  .exp-cancel{appearance:none;font:inherit;font-weight:700;font-size:15px;min-height:44px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;display:none}
+  .exp-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 15px;border-top:1px solid var(--border)}
+  .exp-row:first-child{border-top:none}
+  .exp-row .name{font-size:16px;min-width:0}
+  .exp-row .name small{display:block;color:var(--muted);font-size:13.5px}
+  .exp-row .amt{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+  .exp-row .amt.paid{color:var(--walk)} .exp-row .amt.unpaid{color:var(--coral)}
+  .exp-actions{display:flex;gap:6px;margin-top:5px;justify-content:flex-end}
+  .exp-actions button{appearance:none;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;border-radius:8px;padding:5px 10px;min-height:32px;cursor:pointer;background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal)}
+  .exp-actions button.del{background:var(--coral-soft);color:var(--coral);border-color:var(--coral)}
+  .exp-total{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .exp-total .box{background:var(--teal-deep);color:#fff;border-radius:14px;padding:13px 14px}
+  .exp-total .box .n{font-size:14px;opacity:.85;font-weight:700}
+  .exp-total .box .a{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .exp-total .box small{display:block;opacity:.85;font-size:13px;margin-top:2px}
+  .rate-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;margin-top:10px}
+  .rate-row input{font:inherit;font-size:16px;width:90px;color:var(--ink);background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px}
+  /* actual-visited blocks + map links */
+  .stop.actual{background:var(--walk-soft);border:2px solid var(--walk)}
+  .stop.actual h3{color:var(--walk)}
+  .row.actual .time{color:var(--walk)}
+  .row.actual .dot i{border-color:var(--walk);background:var(--walk-soft)}
+  .tag.actual{background:var(--walk);color:#fff}
+  .map-btn{display:inline-block;margin-top:10px;margin-right:8px;font-size:14.5px;font-weight:700;
+    background:var(--card);color:var(--teal);border:1.5px solid var(--teal);border-radius:10px;
+    min-height:42px;line-height:40px;padding:0 14px;text-decoration:none;vertical-align:middle}
+  .spot-list .map-btn{margin:0 0 0 8px;min-height:0;line-height:1.5;padding:2px 10px;font-size:13px}
+  .mini-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .mini-actions button{appearance:none;font:inherit;font-size:13.5px;font-weight:700;border-radius:8px;
+    padding:6px 12px;min-height:36px;cursor:pointer;background:var(--card);color:var(--teal);border:1px solid var(--teal)}
+  .mini-actions button.del{color:var(--coral);border-color:var(--coral)}
+  .exp-view{display:flex;gap:8px;margin:0 0 12px}
+  .exp-view button{flex:1;appearance:none;font:inherit;font-weight:800;font-size:15.5px;min-height:46px;
+    border-radius:12px;cursor:pointer;border:1.5px solid var(--teal);background:var(--card);color:var(--teal)}
+  .exp-view button[aria-pressed="true"]{background:var(--teal);color:#fff}
+  .exp-form .balance-hint{font-size:14.5px;font-weight:700;color:var(--coral);margin:0}
+  .exp-form .map-note{font-size:13.5px;color:var(--muted);margin:0}
+  .fixed-day{background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:15px;
+    border-radius:10px;padding:10px 12px}
+  .exp-sub{font-size:15px;font-weight:700;color:var(--muted);margin:0 0 10px}
+  .exp-empty{background:var(--card);border:1.5px dashed var(--border);border-radius:16px;
+    padding:13px 15px;color:var(--muted);font-size:15.5px;margin-bottom:10px}
+  .due-amt{font-weight:800;color:var(--coral);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+  .due-amt small{display:block;color:var(--muted);font-size:13px;font-weight:700}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:16px;height:16px;border-radius:5px;display:inline-block}
+  .legend .lg-plan{background:var(--card);border:1.5px solid var(--border)}
+  .legend .lg-opt{background:var(--opt-soft);border:2px dashed var(--opt-line)}
+  .legend .lg-actual{background:var(--walk-soft);border:2px solid var(--walk)}
+  .legend .lg-spont{background:var(--spont-soft);border:2px solid var(--spont)}
+  .stop.actual.spont{background:var(--spont-soft);border-color:var(--spont)}
+  .stop.actual.spont h3{color:var(--spont)}
+  .row.actual.spont .time{color:var(--spont)}
+  .row.actual.spont .dot i{border-color:var(--spont);background:var(--spont-soft)}
+  .tag.spont{background:var(--spont);color:#fff}
+  .exp-row.spont{background:var(--spont-soft)}
+  .spont-chip{display:inline-block;background:var(--spont);color:#fff;font-size:12.5px;font-weight:800;
+    border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:2px}
+  .spont-toggle{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:700;color:var(--spont);
+    background:var(--spont-soft);border:1.5px solid var(--spont);border-radius:12px;padding:11px 13px;cursor:pointer}
+  .spont-toggle input{width:24px;height:24px;flex:0 0 24px;accent-color:var(--spont);cursor:pointer}
+  @media print{
+    nav.tabs,.day-nav,.copy-btn{display:none}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1>普吉＋拷叻 7 天旅遊手冊</h1>
+    <p>2026/12/20（日）– 12/27（日）・泰國行程為泰國時間，台北起降為台灣時間</p>
+    <div class="route">台北 <span>→</span> 普吉鎮 3 晚 <span>→</span> 拷叻 3 晚 <span>→</span> 台北</div>
+    <div class="head-chips">
+      <span>出海 2 天・Maya Bay／Panak</span>
+      <span>Koh Bon 潛水 2 潛</span>
+      <span>夜班 12/21–23・21:00–06:00</span>
+      <span>泰國比台灣慢 1 小時</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="選擇日期">
+  <div class="grid" id="tabGrid" role="tablist"></div>
+</nav>
+
+<main class="wrap" id="main"></main>
+
+<script>
+/* ---------- icons (inline SVG, no network) ---------- */
+var ICONS = {
+  walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.8" fill="currentColor" stroke="none"/><path d="M13 7l-2.5 5L13 15l1 5M10.5 12L7 15l-1 5M13 15l3 2 1 4M12 9l3 2 3 1M11 9L8 11"/></svg>',
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l1.5-6A2 2 0 0 1 7.4 8.5h9.2a2 2 0 0 1 1.9 1.5L20 16"/><rect x="3" y="16" width="18" height="3.5" rx="1"/><circle cx="7" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/></svg>',
+  van:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17V7a2 2 0 0 1 2-2h9v12"/><path d="M14 9h4l3 4v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M3 17h2.2M8.8 17h6.4M18.8 17H21"/></svg>',
+  boat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M12 4l6 8h-6M12 7L7 12h5"/><path d="M3 16h18l-2.5 4h-13z"/></svg>',
+  plane:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.7v1.5l3.5-1 3.5 1V20l-2.3-1.7v-5.4z"/></svg>'
+};
+
+/* ---------- itinerary data (from phuket-khao-lak-trip-2026.md, 2026/12/16) ----------
+   stop: {t:"07:15", t2:"–08:45", title, desc, tags:[["cash","現金 THB 400"]], kind:"night", addr:"..."}
+   leg:  {leg:"walk|car|van|boat|plane", title, meta (HTML), walk:{ok:true/false,text}, opts:[[label,text],...]} */
+var DAYS = [
+{ id:"1220", date:"12/20", dow:"週日", title:"抵達普吉", stay:"Tee Pak Dee Resident（普吉鎮）",
+  cash:"機場換 NT$6,000・minivan 約 THB 150",
+  pack:["護照（隨身，不放托運）","台幣 20,000 現金","行動電源放隨身座位下方，飛機上不能用","eSIM 先裝好，落地再啟用","泳衣、大毛巾放行李上層，明天一早要用","換洗衣物＋薄外套（飛機冷氣強）"],
+  spots:[["Lard Yai 週日步行街","只開週日晚上，Thalang Rd 封街，夜市小吃加老屋，今晚抵達剛好碰到，離飯店步行約 15 分鐘","今晚限定"],["Soi Rommanee 彩色巷","Old Town 最有名的彩色老屋小巷，拍照散步，順路逛完回飯店休息","步行可到"]],
+  items:[
+    {t:"10:45", t2:"台灣時間", title:"台北出發", desc:"CX489 飛香港，轉 CX773 飛普吉。17:45 抵達是泰國時間。", tags:[["paid","機票已付 NT$16,569"]]},
+    {leg:"plane", title:"飛行＋轉機", meta:"台北 → 香港 → 普吉"},
+    {t:"17:45", title:"抵達普吉機場", desc:"入境後先換錢：帶的台幣 20,000 先換 NT$6,000，剩下的 12/23 在 Old Town 再換。"},
+    {leg:"van", title:"共享 minivan（P.M.K.）到飯店", meta:"約 <b>THB 150</b>，約 19:00 到飯店。<b>先確認價格、確認送到門口，再付錢。</b>"},
+    {t:"19:00", title:"入住 Tee Pak Dee Resident", addr:"22/54-56 Luangpor Rd, Phuket Town", desc:"住 3 晚（12/20–23）。", tags:[["cash","住宿 THB 3,900 未付"]]},
+    {leg:"walk", title:"飯店 → Old Town", meta:"步行約 <b>15 分鐘</b>到 Thalang Rd。", walk:{ok:true,text:"可步行・約 15 分鐘"}},
+    {t:"晚上", title:"Old Town 散步吃晚餐", desc:"有體力再去下面的週日步行街和彩色巷，早點休息，明天一早出海。"}
+  ]},
+
+{ id:"1221", date:"12/21", dow:"週一", title:"Maya Bay 快艇", stay:"Tee Pak Dee Resident",
+  cash:"公園費現金 THB 400 帶身上",
+  pack:["泳衣先穿在衣服裡面","大毛巾","一套換洗衣物（含內衣褲）","防曬乳（下水前補、浮潛後補）","太陽眼鏡＋帽子","防水手機袋","公園費現金 THB 400","水（船上有也自己帶一瓶）","暈船藥（會暈的話上船前先吃）"],
+  spots:[["Old Town 按摩","老城一帶按摩店多，出海回來按一小時，上班前放鬆","今晚"],["Raya／One Chun 泰南菜晚餐","兩間都在 Old Town 步行可到，moo hong 滷五花肉、螃蟹咖哩，選一間就好","今晚晚餐"]],
+  items:[
+    {t:"07:15", t2:"–08:45", title:"飯店接送出發", desc:"Book Phuket Tours 快艇團，確切接送時間看確認信（出發前 2–3 天寄到 email，也看垃圾信箱）。", tags:[["cash","現金 THB 400 公園費"],["paid","團費已付 NT$1,805"]]},
+    {leg:"boat", title:"快艇出海", meta:"接送＋快艇都含在團費裡，不用另外叫車。"},
+    {t:"白天", title:"Maya Bay 行程", desc:"登 Maya Bay 棧道、Pileh 游泳、Phi Phi Don 午餐、Khai 浮潛。"},
+    {leg:"van", title:"送回飯店", meta:"團體接送回 Tee Pak Dee。"},
+    {t:"17:00", t2:"–17:30", title:"回到飯店", desc:"今天回來比較晚，晚上輕鬆一點：洗澡後步行去 Old Town 吃晚餐（Raya／One Chun 選一間）或按摩，20:00 前回飯店休息，21:00 上班。Rang Hill 夕陽改排明天 12/22，回程早、時間比較充裕。"},
+    {leg:"walk", title:"飯店 → Old Town 晚餐／按摩", meta:"步行約 <b>15 分鐘</b>，不用叫車，吃完走回來剛好。", walk:{ok:true,text:"可步行・約 15 分鐘"}},
+    {t:"晚上", kind:"opt", title:"備選：Old Town 按摩＋泰南菜晚餐", desc:"出海一整天，先按摩放鬆再吃晚餐，或反過來。Raya 和 One Chun 都在 Old Town，moo hong 滷五花肉、螃蟹咖哩是招牌，選一間就好。20:00 前回飯店，休息一下再上班。", tags:[["opt","備選・有空再去"],["paid","步行可到"]]},
+    {t:"21:00", t2:"–06:00", title:"夜班", desc:"泰國時間 21:00 上班，隔天 06:00 下班。", kind:"night"}
+  ]},
+
+{ id:"1222", date:"12/22", dow:"週二", title:"Panak 獨木舟快艇", stay:"Tee Pak Dee Resident",
+  cash:"公園費現金 THB 300 帶身上",
+  pack:["泳衣先穿在衣服裡面","大毛巾","一套換洗衣物（含內衣褲）","可以弄濕的衣服＋拖鞋（獨木舟進洞會濕）","防曬乳","太陽眼鏡＋帽子","防水手機袋","公園費現金 THB 300","水"],
+  spots:[["夜市開放日注意","Naka Weekend Market 只開週六日、Indy Night Market 只開週三至週五，今晚都沒開，所以夜市選項只有 Chillva","先看清楚"]],
+  items:[
+    {t:"06:00", title:"下班", desc:"直接等接送，不用睡了。"},
+    {t:"07:00", t2:"–08:00", title:"快艇接送出發", desc:"Book Phuket Tours，確切時間看確認信。", tags:[["cash","現金 THB 300 公園費"],["paid","團費已付 NT$1,805"]]},
+    {leg:"boat", title:"快艇出海", meta:"接送＋快艇都含在團費裡。"},
+    {t:"白天", title:"Panak＋James Bond 島行程", desc:"Panak 進洞獨木舟＋Talu 紅樹林、James Bond 島、Panyee 午餐、Naka 海灘。"},
+    {leg:"van", title:"送回飯店", meta:"團體接送回 Tee Pak Dee。"},
+    {t:"16:30", t2:"–17:00", title:"回到飯店", desc:"今天回來得早，傍晚時間充裕，下面兩個備選二選一：Rang Hill 看夕陽吃晚餐，或 Chillva 夜市。累了就直接睡到上班前，不用兩個都去。"},
+    {leg:"car", title:"備選 A 交通：飯店 → Rang Hill", meta:"約 <b>2 公里</b>，搭車 <b>5–10 分鐘</b>上山。Grab／Bolt 或計程車，先跟司機約好回程接送，山上臨時叫車比較不方便。", walk:{ok:false,text:"不建議步行・上坡約 2 公里"}},
+    {t:"17:30", t2:"–19:30", kind:"opt", title:"備選 A：Rang Hill 看夕陽＋Tunk-ka 晚餐", desc:"觀景台免費入場，17:00–18:30 是最好的時段，12 月日落約 18:15，能俯瞰普吉鎮和海灣。山頂的 Tunk-ka Cafe 自 1973 年開業，做泰南菜，招牌是螃蟹咖哩和福建炒麵（mee hokkien），邊吃晚餐邊看夕陽。山上有猴子，不要餵食，食物和包包收好。19:30 左右下山，20:00 前回飯店休息等上班。", tags:[["opt","備選 A・二選一"],["paid","觀景台免費"]]},
+    {leg:"car", title:"備選 B 交通：飯店 → Chillva Market", meta:"夜市在 Old Town 北邊的 <b>Yaowarat Rd</b>，建議搭 Grab／Bolt 去，不要走。", walk:{ok:false,text:"不建議步行・建議搭車"}},
+    {t:"傍晚", kind:"opt", title:"備選 B：Chillva Market 夜市晚餐", desc:"週一至週六晚上開的貨櫃屋夜市，在地年輕人很多，街頭小吃、飲料、衣服攤都有，氣氛比觀光夜市在地。逛吃約 1.5–2 小時，20:00 前回飯店洗澡休息，21:00 上班。注意：Naka Weekend Market 只開週六日、Lard Yai 只開週日，今晚都沒開；Indy Night Market 雖然 Old Town 步行可到，但只開週三至週五，今晚也沒開，所以今晚夜市選 Chillva。", tags:[["opt","備選 B・二選一"],["cash","小吃多用現金"]]},
+    {leg:"car", title:"備選回程：Rang Hill／Chillva → 回飯店", meta:"搭車回 Tee Pak Dee，<b>20:00 前到</b>，洗澡休息等 21:00 上班。"},
+    {t:"21:00", t2:"–06:00", title:"夜班", desc:"泰國時間 21:00 上班，隔天 06:00 下班。", kind:"night"}
+  ]},
+
+{ id:"1223", date:"12/23", dow:"週三", title:"普吉鎮 → 拷叻", stay:"Mae Pon Guesthouse（拷叻）",
+  cash:"帶護照換錢・van 約 THB 250–550",
+  pack:["護照（換錢要用，隨身帶）","行李全部打包好，退房先寄放櫃檯","泰拳運動服＋毛巾（有上課的話）","水","去拷叻車程約 2.5 小時，手機先充電"],
+  spots:[["Lock Tien","Bangkok Rd，福建炒麵、滷味 lo bah，飯後吃 o-aew 愛玉冰，Mee Ton Poe 排太長就改這間","午餐備選"],["Kopitiam by Wilai","Old Town 在地家常菜，逛老城順路吃","午餐備選"]],
+  items:[
+    {t:"06:00", title:"下班，睡到約 10:30", desc:"補眠後再出門。"},
+    {t:"10:30", t2:"之後", title:"退房、寄行李", desc:"行李先寄 Tee Pak Dee，去 Old Town 逛街吃午餐。"},
+    {leg:"walk", title:"飯店 → Old Town", meta:"步行約 <b>15 分鐘</b>到 Thalang Rd。", walk:{ok:true,text:"可步行・約 15 分鐘"}},
+    {t:"中午", title:"Old Town 逛街＋Mee Ton Poe 午餐＋換錢", desc:"午餐吃 Mee Ton Poe（1946 年老店，鐘樓附近，福建炒麵是招牌）。換錢帶護照：YES Exchange（Phang Nga Rd 125/3，09:00–21:00）或 YS（Thalang Rd 77-79），把剩下的台幣在這裡換完。"},
+    {t:"中午後", kind:"opt", title:"備選：Old Town Thalang Rd 咖啡廳", desc:"老城 Thalang Rd 上整排咖啡廳和甜點店，逛街順路就能坐，不用另外移動。趕時間或想輕鬆一點選這個。", tags:[["opt","備選・有空再去"],["paid","步行可到"]]},
+    {leg:"walk", title:"回飯店同條路 → Phuket Power 泰拳", meta:"泰拳館在飯店同一條路，步行 <b>5–10 分鐘</b>。", walk:{ok:true,text:"可步行・5–10 分鐘"}},
+    {t:"時間未定", title:"Phuket Power 泰拳", desc:"當天到現場問時間，有課再上，別壓縮到出發時間。"},
+    {leg:"van", title:"普吉鎮 → 拷叻（約 2.5 小時）", meta:"約 15:00 出發，約 17:30 到 Mae Pon Guesthouse。時刻表在「費用」分頁，時間僅供參考、現場確認。",
+      opts:[["Bus Terminal 1 共享 van","約 <b>THB 250</b>，班次現場確認"],["Call Me Taxi 共享車","機場出發 <b>09:30／13:30／15:30</b>，約 <b>THB 520</b>，普吉鎮接送未確認，先問清楚"],["465 路巴士","Bus Terminal 2 出發，班次現場確認"],["包車","價格現場談，時間比較彈性"]]},
+    {t:"17:30", title:"入住 Mae Pon Guesthouse", desc:"住 1 晚（12/23–24）。Booking.com 已於 12/19 扣款成功。", tags:[["paid","NT$480 已扣款"]]},
+    {t:"21:00", t2:"–06:00", title:"夜班（最後一晚）", desc:"泰國時間 21:00 上班，隔天 06:00 下班，之後就放假了。", kind:"night"}
+  ]},
+
+{ id:"1224", date:"12/24", dow:"週四", title:"拷叻放鬆日", stay:"DKaYa Hostel（Bang Niang）",
+  cash:"潛水尾款現金 THB 4,850（下午付）",
+  pack:["泳衣＋大毛巾（海灘游泳用）","防曬乳＋太陽眼鏡","潛水尾款現金 THB 4,850（下午試裝備時付）","潛水證照卡（試裝備時可能要看）","換洗衣物"],
+  spots:[["Bang Niang 主街按摩","試裝備前後有空，按一小時再去海邊","下午"]],
+  items:[
+    {t:"06:00", title:"下班，睡到自然醒", desc:"今天不趕行程。"},
+    {t:"12:00", t2:"之前", title:"Mae Pon 退房", desc:"拖行李去 DKaYa，可先寄放。"},
+    {leg:"walk", title:"Mae Pon → DKaYa", meta:"<b>400–500 米</b>，拖行李走也沒問題。", walk:{ok:true,text:"可步行・5–7 分鐘"}},
+    {t:"下午", title:"入住 DKaYa Hostel", desc:"住 2 晚（12/24–26）。下午 Bang Niang 海灘游泳、按摩，或 Valhalla Teahouse 海景咖啡。", tags:[["cash","NT$683・待確認是否扣款"]]},
+    {t:"下午", kind:"opt", title:"備選：Valhalla Teahouse 海邊白色咖啡廳", desc:"Bang Niang 附近懸崖邊的白色咖啡廳，有大拱窗正對海景，約 09:30–18:30 營業。下午沒事可以去坐坐看海，記得 15:30 要出門去 Sea Dragon，別坐過頭。", tags:[["opt","備選・有空再去"]]},
+    {leg:"walk", title:"DKaYa → Bang Niang 海灘", meta:"約 <b>1.1 公里</b>。", walk:{ok:true,text:"可步行・約 14 分鐘"}},
+    {t:"15:30", title:"出門去 Sea Dragon 試裝備", desc:"16:00 前要到店裡，試裝備＋付尾款。", tags:[["cash","尾款現金 THB 4,850"]]},
+    {leg:"car", title:"DKaYa → Sea Dragon 店裡", meta:"搭車約 <b>5 分鐘</b>（Grab／Bolt 或路邊叫車）。", walk:{ok:false,text:"不建議步行・約 2 公里以上"}},
+    {t:"16:00", t2:"之前", title:"Sea Dragon 試裝備＋付尾款", desc:"總額 THB 6,850：訂金 THB 2,000 已付（已到帳），今天付尾款 THB 4,850。確認明天接送時間。"},
+    {leg:"car", title:"Sea Dragon → 回 DKaYa", meta:"搭車約 <b>5 分鐘</b>，回來剛好接夕陽。", walk:{ok:false,text:"不建議步行・約 2 公里以上"}},
+    {t:"傍晚", title:"海邊看夕陽", desc:"Bang Niang 海灘方向。"},
+    {leg:"walk", title:"DKaYa → Bang Niang 夜市", meta:"約 <b>175 米</b>，就在旁邊。", walk:{ok:true,text:"可步行・2–3 分鐘"}},
+    {t:"晚上", title:"Bang Niang 夜市", desc:"週四有開。逛完早點睡，明天一早潛水。"}
+  ]},
+
+{ id:"1225", date:"12/25", dow:"週五", title:"Koh Bon 潛水", stay:"DKaYa Hostel",
+  cash:"費用已全付，不用帶大額現金",
+  pack:["泳衣先穿好","大毛巾","一套換洗衣物（含內衣褲）","防曬乳（潛水間隔補，選海洋友善）","暈船藥（出發前先吃）","潛水證照卡＋logbook","水","尾款已在 12/24 付清，今天不用帶大額現金，帶小額買飲料就好"],
+  spots:[["Bang Niang 按摩放鬆","潛水回來肌肉痠，按摩加早休息，明天還要趕車","晚上"],["海邊散步看夕陽","洗完澡去 Bang Niang 海灘走走，不下水（潛水後休息）","傍晚"]],
+  items:[
+    {t:"06:45", t2:"–08:15", title:"Sea Dragon 到 DKaYa 接送", desc:"帶泳衣、毛巾、防曬、暈船藥。確切接送時間以店家通知為準。", tags:[["paid","THB 6,850・訂金已付，尾款 12/24 付"]]},
+    {leg:"boat", title:"出海到 Koh Bon", meta:"接送＋船都含在費用裡，午餐在船上吃。"},
+    {t:"白天", title:"Koh Bon 潛水 2 潛", desc:"OW 上限 18 米，導潛比例 1:4。"},
+    {leg:"van", title:"回港送回飯店", meta:"約 16:00–17:00 回港，送回 DKaYa。"},
+    {t:"16:00", t2:"–17:00", title:"回到 DKaYa", desc:"洗澡休息，晚上 Bang Niang 吃飯。"}
+  ]},
+
+{ id:"1226", date:"12/26", dow:"週六", title:"回程日", stay:"飛機上（12/27 早上到台北）",
+  cash:"去機場 van 約 THB 500／包車約 THB 1,200",
+  pack:["行李全部打包，濕衣物用塑膠袋分開裝","護照＋機票資訊","行動電源放隨身，飛機上不能用","薄外套（紅眼班機冷）","泰銖零錢留一點，機場買水吃東西"],
+  spots:[["Khuk Khak 早市","上午在地早市，吃早餐買水果，退房前去","上午"]],
+  items:[
+    {t:"11:00", t2:"之前", title:"DKaYa 退房，行李寄放", desc:"上午早市、海灘、咖啡或按摩。"},
+    {t:"上午", kind:"opt", title:"備選：La Malila Café", desc:"Bang Niang 海灘附近的咖啡廳，用在地 Khao Lak Roaster 的豆子。退房後去喝杯咖啡、吃早午餐，再慢慢逛回來拿行李。", tags:[["opt","備選・有空再去"],["paid","步行可到"]]},
+    {leg:"walk", title:"DKaYa → Police Boat 813 紀念館", meta:"海嘯紀念的警船，步行可到。", walk:{ok:true,text:"可步行"}},
+    {t:"上午", title:"Police Boat 813 紀念館＋自由活動", desc:"出發前把行李拿回來，確認去機場的車。"},
+    {leg:"van", title:"拷叻 → 普吉機場", meta:"共享 van 班次 <b>08:30／10:30／14:30／16:30</b>，約 <b>THB 500–525</b>，先跟 DKaYa 現場訂。<b>最晚搭 14:30 班</b>比較保險，16:30 班趕 20:20 飛機太緊。",
+      opts:[["共享 van（推薦）","<b>14:30 班</b>，約 <b>THB 500–525</b>"],["包車","約 <b>16:00 出發</b>，約 <b>THB 1,200</b>，時間自己抓"]]},
+    {t:"20:20", title:"普吉起飛", desc:"TR653 飛新加坡，轉 TR866 回台北。", tags:[["paid","機票已付"]]},
+    {leg:"plane", title:"飛行＋轉機", meta:"普吉 → 新加坡 → 台北"},
+    {t:"12/27", t2:"05:35", title:"抵達台北", desc:"台灣時間 05:35 落地，回家補眠。"}
+  ]}
+];
+
+var COST_HTML =
+ '<div class="day-head"><h2>費用總覽</h2><div class="sub">已付、未付、現金怎麼分包</div></div>' +
+
+ '<section class="cost-sec"><h2>現金分包（分開放）</h2><div class="envelopes">' +
+   '<div class="env"><div class="n">公園費</div><div class="a">THB 700</div></div>' +
+   '<div class="env"><div class="n">Tee Pak Dee 住宿</div><div class="a">THB 3,900</div></div>' +
+   '<div class="env"><div class="n">潛水尾款 12/24</div><div class="a">THB 4,850</div></div>' +
+ '</div><div class="note" style="margin-top:10px"><p>帶台幣 <b>20,000</b>：機場先換 <b>NT$6,000</b>，12/23 在 Old Town 再換剩下的（帶護照）。刷卡選<b>泰銖</b>，不要選台幣。</p></div></section>' +
+
+ '<section class="cost-sec"><h2>已付</h2><div class="cost-list">' +
+   '<div class="cost-row"><div class="name">機票<small>CX489／CX773 去程・TR653／TR866 回程</small></div><div class="amt paid">NT$16,569</div></div>' +
+   '<div class="cost-row"><div class="name">12/21 Maya Bay／Phi Phi 快艇</div><div class="amt paid">NT$1,805</div></div>' +
+   '<div class="cost-row"><div class="name">12/22 James Bond／Panak 快艇</div><div class="amt paid">NT$1,805</div></div>' +
+   '<div class="cost-row"><div class="name">GoPro 租借</div><div class="amt paid">NT$1,400</div></div>' +
+   '<div class="cost-row"><div class="name">Mae Pon Guesthouse 1 晚<small>12/23–24，拷叻・Booking.com 已扣款</small></div><div class="amt paid">NT$480</div></div>' +
+   '<div class="cost-row"><div class="name">Sea Dragon 潛水訂金<small>總額 THB 6,850，訂金已付，尾款 12/24 付</small></div><div class="amt paid">THB 2,000</div></div>' +
+ '</div></section>' +
+
+ '<section class="cost-sec"><h2>未付</h2><div class="cost-list">' +
+   '<div class="cost-row"><div class="name">公園費現金<small>12/21 THB 400 ＋ 12/22 THB 300，出海當天帶身上</small></div><div class="amt unpaid">THB 700</div></div>' +
+   '<div class="cost-row"><div class="name">Tee Pak Dee 住宿<small>12/20–23，普吉鎮</small></div><div class="amt unpaid">THB 3,900</div></div>' +
+   '<div class="cost-row"><div class="name">DKaYa Hostel<small>12/24–26，Bang Niang・待確認是否扣款，確認後在記帳改狀態</small></div><div class="amt unpaid">NT$683</div></div>' +
+   '<div class="cost-row"><div class="name">Sea Dragon Koh Bon 潛水尾款<small>總額 THB 6,850・訂金 THB 2,000 已付・尾款 12/24 試裝備時付</small></div><div class="amt unpaid">尾款 THB 4,850</div></div>' +
+   '<div class="cost-row"><div class="name">交通（估計）<small>機場 minivan、去拷叻 van、去機場 van、短程叫車</small></div><div class="amt unpaid">THB 1,200–1,800</div></div>' +
+   '<div class="cost-row"><div class="name">食物（估計）</div><div class="amt unpaid">THB 3,600–6,000</div></div>' +
+ '</div></section>' +
+
+ '<section class="cost-sec"><h2>步行可到總覽</h2><ul class="walk-list">' +
+   '<li><span>Tee Pak Dee → Phuket Power 泰拳</span><span class="dist">5–10 分鐘</span></li>' +
+   '<li><span>Tee Pak Dee → Old Town Thalang Rd</span><span class="dist">約 15 分鐘</span></li>' +
+   '<li><span>Mae Pon → DKaYa</span><span class="dist">400–500 米・5–7 分鐘</span></li>' +
+   '<li><span>DKaYa → Bang Niang 夜市</span><span class="dist">約 175 米・2–3 分鐘</span></li>' +
+   '<li><span>DKaYa → Bang Niang 海灘</span><span class="dist">約 1.1 公里・14 分鐘</span></li>' +
+   '<li><span>DKaYa → Sea Dragon 店裡</span><span class="dist" style="color:var(--coral)">約 2 公里以上・搭車 5 分鐘</span></li>' +
+ '</ul></section>' +
+
+ '<section class="cost-sec"><h2>備選參考（這次不順路）</h2><ul class="spot-list">' +
+   '<li><span class="when">下次再去</span><b>Baanrai I Talay Cafe</b>：Kamala 山上的海景咖啡廳，位置在普吉西岸山區，這次住普吉鎮又要趕去拷叻，繞過去太遠，留到下次住西岸海灘時再去。</li>' +
+ '</ul></section>' +
+
+ '<section class="cost-sec"><h2>Van／接送時刻表</h2><div class="tt-list">' +
+   '<div class="tt"><span class="when">12/20 抵達</span><b>普吉機場 → 普吉鎮飯店</b><p>共享 minivan（P.M.K.）在入境大廳櫃檯買票，<b>沒有固定時刻表</b>，人滿或定時發車，約 <b>THB 150</b>。先確認價格、確認送到飯店門口，再付錢。</p></div>' +
+   '<div class="tt"><span class="when">12/23</span><b>普吉鎮 → 拷叻</b><p>Bus Terminal 1 共享 van 約 <b>THB 250</b>，班次現場確認。Call Me Taxi 共享車從機場出發，約 <b>THB 520</b>，普吉鎮接送未確認，先問清楚。465 路巴士從 Bus Terminal 2 出發。車程約 2.5 小時，約 15:00 出發、17:30 到。</p><div class="tt-times"><span>Call Me Taxi 09:30</span><span>13:30</span><span>15:30</span></div></div>' +
+   '<div class="tt"><span class="when">12/26 回程</span><b>拷叻 → 普吉機場</b><p>共享 van 約 <b>THB 500–525</b>，先跟 DKaYa 現場訂。<b>推薦 14:30 班</b>（最晚建議），16:30 班趕 20:20 飛機太緊。包車約 16:00 出發、約 <b>THB 1,200</b>。</p><div class="tt-times"><span>08:30</span><span>10:30</span><span class="rec">14:30 推薦</span><span>16:30</span></div></div>' +
+ '</div><div class="note" style="margin-top:10px"><p>時刻表僅供參考，出發前一天跟飯店或櫃檯再確認一次班次和上車地點。</p></div></section>' +
+
+ '<section class="cost-sec"><h2>我的規劃筆記</h2><div class="note">' +
+   '<p><b>節奏</b>：前半段住普吉鎮，出海兩天加夜班，傍晚只排輕鬆的晚餐按摩；夕陽排在 12/22，因為那天 16:30 就回來、時間充裕。後半段搬去拷叻放慢，重點是 12/25 Koh Bon 潛水。</p>' +
+   '<p><b>夜班</b>：12/21–23 泰國時間 21:00–06:00，所以出海日晚上不排遠的行程，20:00 前回飯店。</p>' +
+   '<p><b>備選原則</b>：琥珀色虛線卡都是備選，每天不重複，有空再去，累了直接跳過不影響主行程。</p>' +
+ '</div></section>' +
+
+ '<section class="cost-sec"><h2>重要提醒</h2><ul class="remind">' +
+   '<li><b>TDAC 入境卡</b>：12/17 起到 tdac.immigration.go.th 填，免費。第一晚地址填 Tee Pak Dee Resident。</li>' +
+   '<li><b>接送確認信</b>：出發前 2–3 天寄到 email，記得看垃圾信箱，確認 12/21、12/22 接送時間。</li>' +
+   '<li><b>刷卡</b>：選泰銖結帳，不要選台幣。</li>' +
+   '<li><b>行動電源</b>：放隨身座位下方，飛機上不能使用。</li>' +
+   '<li><b>地圖按鈕</b>：行程裡的「地圖」按鈕需要網路，會開啟 Google 地圖搜尋；不內嵌地圖，這一頁本身離線可看、不佔空間。</li>' +
+   '<li><b>App 先裝好</b>：Grab、Bolt（叫車比價）、12Go（van 班次）、Google Maps 離線地圖（普吉＋拷叻）、WhatsApp（跟業者聯絡）、Google 翻譯泰文離線包。</li>' +
+ '</ul></section>';
+
+/* ---------- packing list (first tab) ---------- */
+var PACK_GROUPS = [
+  ["證件金錢", ["護照（隨身帶，不放托運）","TDAC PDF 截圖存手機","台幣 20,000 現金","信用卡","潛水證照卡＋logbook"]],
+  ["衣物", ["泳衣 2 套","換洗衣物","薄外套（飛機冷氣強、夜班也用得到）","睡衣","內衣褲","拖鞋／涼鞋"]],
+  ["出海潛水", ["速乾大毛巾（出海、海灘用，飯店毛巾不要帶去海灘）","防水手機袋","防水袋（裝濕衣物）","防曬乳","帽子＋墨鏡","暈船藥","GoPro"]],
+  ["工作", ["筆電（12/21–23 夜班用）","筆電充電器","耳機"]],
+  ["盥洗藥品", ["牙刷牙膏（住宿清單沒寫明，自己帶）","個人保養用品","常用藥","OK 繃","防蚊液"]],
+  ["電子", ["手機充電線","行動電源（放隨身座位下方，飛機上不能用）","轉接頭（泰國插座多為兩孔圓扁通用，多半不用帶）"]],
+  ["其他", ["眼罩＋耳塞（夜班補眠和 dorm 用）","輕便雨具"]]
+];
+
+var AMENITIES_HTML =
+ '<section class="cost-sec"><h2>三間住宿提供的盥洗用品</h2><div class="amenity-list">' +
+   '<div class="amenity"><span class="when">12/20–23</span><b>Tee Pak Dee Resident</b>（普吉鎮）<p>毛巾、吹風機、免費盥洗用品、瓶裝水，另有洗衣服務。（官網列示）</p></div>' +
+   '<div class="amenity"><span class="when">12/23–24</span><b>Mae Pon Guesthouse</b>（拷叻）<p>毛巾、盥洗用品、吹風機。（訂房頁列示）</p></div>' +
+   '<div class="amenity"><span class="when">12/24–26</span><b>DKaYa Hostel</b>（Bang Niang）<p>毛巾、盥洗用品、吹風機，另有免費水、咖啡和小點心。</p></div>' +
+ '</div>' +
+ '<div class="conclusion">' +
+   '<p><b>不用帶</b>：洗澡用的大毛巾、吹風機、洗髮精和沐浴乳，三間都有提供。</p>' +
+   '<p><b>還是要帶</b>：一條速乾毛巾出海和去海灘用（飯店毛巾不要帶去海灘）；牙刷牙膏住宿清單沒寫明，自己帶比較保險。</p>' +
+ '</div></section>';
+
+/* ---------- editable state (saved on this phone) ---------- */
+var STORE_KEY = 'phuket-khaolak-2026-v1';
+var EXP_DAYS = ['出發前','12/20','12/21','12/22','12/23','12/24','12/25','12/26'];
+var EXP_CATS = ['交通','住宿','行程','食物','購物','其他'];
+var STATUS_LABEL = {paid:'已付清', deposit:'已付訂金', unpaid:'未付', scheduled:'將扣款', unknown:'待確認是否扣款'};
+/* amt = 總金額, deposit = 已付金額（訂金）, balance = amt - deposit,
+   chargeDate = 扣款日／付尾款日 (YYYY-MM-DD, 可空) */
+var DEFAULT_EXPENSES = [
+  {id:'e1', day:'出發前', item:'機票（CX489／CX773・TR653／TR866）', amt:16569, cur:'NTD', cat:'交通', deposit:16569, status:'paid', chargeDate:''},
+  {id:'e2', day:'出發前', item:'12/21 Maya Bay／Phi Phi 快艇團費', amt:1805, cur:'NTD', cat:'行程', deposit:1805, status:'paid', chargeDate:''},
+  {id:'e3', day:'出發前', item:'12/22 James Bond／Panak 快艇團費', amt:1805, cur:'NTD', cat:'行程', deposit:1805, status:'paid', chargeDate:''},
+  {id:'e15', day:'出發前', item:'GoPro 租借', amt:1400, cur:'NTD', cat:'其他', deposit:1400, status:'paid', chargeDate:''},
+  {id:'e4', day:'出發前', item:'eSIM（AIS 7 天）', amt:151, cur:'NTD', cat:'其他', deposit:151, status:'paid', chargeDate:''},
+  {id:'e5', day:'12/25', item:'Sea Dragon Koh Bon 潛水', amt:6850, cur:'THB', cat:'行程', deposit:2000, status:'deposit', chargeDate:'2026-12-24'},
+  {id:'e6', day:'12/20', item:'機場共享 minivan', amt:150, cur:'THB', cat:'交通', deposit:0, status:'unpaid', chargeDate:''},
+  {id:'e7', day:'12/20', item:'Tee Pak Dee 住宿 3 晚（抵達當天付現金）', amt:3900, cur:'THB', cat:'住宿', deposit:0, status:'unpaid', chargeDate:''},
+  {id:'e8', day:'12/21', item:'公園費現金', amt:400, cur:'THB', cat:'行程', deposit:0, status:'unpaid', chargeDate:''},
+  {id:'e9', day:'12/22', item:'公園費現金', amt:300, cur:'THB', cat:'行程', deposit:0, status:'unpaid', chargeDate:''},
+  {id:'e10', day:'12/23', item:'Mae Pon Guesthouse 1 晚（Booking.com 已扣款）', amt:480, cur:'NTD', cat:'住宿', deposit:480, status:'paid', chargeDate:'2026-12-19'},
+  {id:'e11', day:'12/23', item:'去拷叻 van（估計）', amt:250, cur:'THB', cat:'交通', deposit:0, status:'unpaid', chargeDate:''},
+  {id:'e12', day:'12/24', item:'DKaYa Hostel 2 晚', amt:683, cur:'NTD', cat:'住宿', deposit:0, status:'unknown', chargeDate:''},
+  {id:'e14', day:'12/26', item:'去機場共享 van（估計）', amt:500, cur:'THB', cat:'交通', deposit:0, status:'unpaid', chargeDate:''}
+];
+var store = { visited:{}, notes:{}, actual:{}, expenses:null, rate:0.97, expView:'day' };
+try {
+  var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+  if (saved) store = saved;
+} catch(e){}
+if (!store.visited) store.visited = {};
+if (!store.notes) store.notes = {};
+if (!store.actual) store.actual = {};
+if (!store.rate) store.rate = 0.97;
+if (!store.expView) store.expView = 'day';
+function saveStore(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){} }
+if (!store.expenses) {
+  store.expenses = DEFAULT_EXPENSES.slice();
+  store.expVer = 2;
+} else if (store.expVer !== 2) {
+  /* migrate old shape: refresh prefilled rows (deposit/paid corrections),
+     keep anything the user added herself */
+  var OLD_IDS = {e1:1,e2:1,e3:1,e4:1,e5:1,e6:1,e7:1,e8:1,e9:1,e10:1,e11:1,e12:1,e13:1,e14:1,e15:1};
+  var custom = store.expenses.filter(function(e){ return !OLD_IDS[e.id]; }).map(function(e){
+    if (e.cat) return e;
+    return {id:e.id, day:e.day, item:e.item, amt:e.amt, cur:e.cur, cat:'其他',
+            deposit:e.paid ? e.amt : 0, status:e.paid ? 'paid' : 'unpaid', chargeDate:''};
+  });
+  store.expenses = DEFAULT_EXPENSES.slice().concat(custom);
+  store.expVer = 2;
+  saveStore();
+}
+function fmt(n){
+  n = Math.round((Number(n) || 0) * 100) / 100;
+  var neg = n < 0; n = Math.abs(n);
+  var int = Math.floor(n), dec = Math.round((n - int) * 100);
+  var s = int.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  if (dec) s += '.' + (dec < 10 ? '0' : '') + dec;
+  return (neg ? '-' : '') + s;
+}
+function curLabel(cur){ return cur === 'THB' ? 'THB ' : 'NT$'; }
+function expBalance(e){ return Math.max(0, (Number(e.amt) || 0) - (Number(e.deposit) || 0)); }
+function expPaidAmt(e){ return Math.min(Number(e.amt) || 0, Number(e.deposit) || 0); }
+function chargeText(e){
+  if (!e.chargeDate) return '';
+  var p = e.chargeDate.split('-');
+  return parseInt(p[1], 10) + '/' + parseInt(p[2], 10);
+}
+function totalsFor(list){
+  var t = {THB:{total:0,paid:0,balance:0}, NTD:{total:0,paid:0,balance:0}};
+  list.forEach(function(e){
+    t[e.cur].total += Number(e.amt) || 0;
+    t[e.cur].paid += expPaidAmt(e);
+    t[e.cur].balance += expBalance(e);
+  });
+  return t;
+}
+function subtotalText(t){
+  var parts = [];
+  ['THB','NTD'].forEach(function(cur){
+    if (t[cur].total) parts.push(curLabel(cur) + fmt(t[cur].total) +
+      '（已付 ' + fmt(t[cur].paid) + '・尚欠 ' + fmt(t[cur].balance) + '）');
+  });
+  return parts.join(' ＋ ');
+}
+
+/* Google Maps links (online only; page itself stays offline) */
+var MAP_Q = {
+  '抵達普吉機場':'Phuket International Airport',
+  '入住 Tee Pak Dee Resident':'Tee Pak Dee Resident Phuket',
+  'Old Town 散步吃晚餐':'Thalang Road Phuket Old Town',
+  'Maya Bay 行程':'Maya Bay Thailand',
+  '備選：Old Town 按摩＋泰南菜晚餐':'Raya Restaurant Phuket Old Town',
+  'Panak＋James Bond 島行程':'James Bond Island Thailand',
+  '備選 A：Rang Hill 看夕陽＋Tunk-ka 晚餐':'Rang Hill Phuket',
+  '備選 B：Chillva Market 夜市晚餐':'Chillva Market Phuket',
+  'Old Town 逛街＋Mee Ton Poe 午餐＋換錢':'Mee Ton Poe Phuket',
+  '備選：Old Town Thalang Rd 咖啡廳':'Thalang Road Phuket Old Town',
+  'Phuket Power 泰拳':'Phuket Power Muay Thai',
+  '入住 Mae Pon Guesthouse':'Mae Pon Guesthouse Khao Lak',
+  '入住 DKaYa Hostel':'DKaYa Hostel Bang Niang',
+  '備選：Valhalla Teahouse 海邊白色咖啡廳':'Valhalla Teahouse Khao Lak',
+  'Sea Dragon 試裝備＋付尾款':'Sea Dragon Dive Center Khao Lak',
+  '海邊看夕陽':'Bang Niang Beach Khao Lak',
+  'Bang Niang 夜市':'Bang Niang Market Khao Lak',
+  'Koh Bon 潛水 2 潛':'Koh Bon Thailand',
+  '備選：La Malila Café':'La Malila Cafe Khao Lak',
+  'Police Boat 813 紀念館＋自由活動':'Police Boat 813 Khao Lak'
+};
+function legendHTML(){
+  return '<div class="legend" aria-label="顏色圖例">'
+    + '<span><i class="lg-plan"></i>預定行程</span>'
+    + '<span><i class="lg-opt"></i>備選・有空再去</span>'
+    + '<span><i class="lg-actual"></i>實際去了</span>'
+    + '<span><i class="lg-spont"></i>臨時決定・不在預定內</span></div>';
+}
+function mapBtnHTML(query){
+  return '<a class="map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='
+       + encodeURIComponent(query) + '">地圖 ↗</a>';
+}
+
+/* ---------- rendering ---------- */
+var main = document.getElementById('main');
+var tabGrid = document.getElementById('tabGrid');
+var current = -2; /* index into DAYS, -1 costs, -2 packing, -3 expenses */
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function stopHTML(it, isNext, dayId, idx){
+  var tags = '';
+  if (isNext) tags += '<span class="tag next">接下來</span>';
+  (it.tags||[]).forEach(function(tg){ tags += '<span class="tag '+tg[0]+'">'+esc(tg[1])+'</span>'; });
+  var vKey = dayId + '_' + idx;
+  var vState = store.visited[vKey] || '';
+  var h = '<div class="row'+(it.kind==='opt'?' opt':'')+'"><div class="time">'+esc(it.t)+(it.t2?'<small>'+esc(it.t2)+'</small>':'')+'</div>'
+        + '<div class="dot"><i></i></div><div class="body">'
+        + '<div class="stop'+(it.kind==='night'?' night':'')+(it.kind==='opt'?' opt':'')+(isNext?' next-up':'')+(vState==='no'?' skipped':'')+'">'
+        + '<h3>'+esc(it.title)+'</h3>';
+  if (it.addr) h += '<p class="addr">'+esc(it.addr)+'</p>'
+        + '<button class="copy-btn" data-copy="'+esc(it.addr)+'">複製地址給司機看</button>';
+  if (it.desc) h += '<p>'+esc(it.desc)+'</p>';
+  if (tags) h += '<div class="tags">'+tags+'</div>';
+  var vLabel = vState==='yes' ? '✓ 實際去了' : (vState==='no' ? '✕ 實際沒去' : '實際去了嗎？點一下標記');
+  var mapQ = MAP_Q[it.title] || it.addr;
+  h += '<div>' + (mapQ ? mapBtnHTML(mapQ) : '')
+     + '<button class="visited-btn'+(vState?' '+vState:'')+'" data-visited="'+vKey+'">'+vLabel+'</button></div>';
+  h += '</div></div></div>';
+  return h;
+}
+
+function legHTML(it){
+  var h = '<div class="row leg'+(it.leg==='walk'?' walk':'')+'"><div class="time"></div>'
+        + '<div class="dot"><i></i></div><div class="body"><div class="leg-card">'
+        + '<div class="leg-top"><span class="leg-ico">'+(ICONS[it.leg]||ICONS.car)+'</span>'
+        + '<span class="leg-title">'+esc(it.title)+'</span></div>';
+  if (it.meta) h += '<div class="leg-meta">'+it.meta+'</div>';
+  if (it.opts){
+    h += '<div class="leg-opts">';
+    it.opts.forEach(function(o){ h += '<div class="leg-opt"><b>'+esc(o[0])+'</b>：'+o[1]+'</div>'; });
+    h += '</div>';
+  }
+  if (it.walk) h += '<span class="walk-verdict '+(it.walk.ok?'yes':'no')+'">'+(it.walk.ok?'✓ ':'✕ ')+esc(it.walk.text)+'</span>';
+  h += '</div></div></div>';
+  return h;
+}
+
+function todayIndex(){
+  var now = new Date();
+  if (now.getFullYear() !== 2026 || now.getMonth() !== 11) return -1;
+  var d = now.getDate();
+  for (var i=0;i<DAYS.length;i++){ if (parseInt(DAYS[i].date.split('/')[1],10) === d) return i; }
+  return -1;
+}
+
+function nextStopIndex(day){
+  if (todayIndex() !== current) return -1;
+  var now = new Date(), mins = now.getHours()*60 + now.getMinutes();
+  for (var i=0;i<day.items.length;i++){
+    var it = day.items[i];
+    if (it.leg || it.kind === 'opt') continue;
+    var m = /^(\d{1,2}):(\d{2})$/.exec(it.t);
+    if (m && (parseInt(m[1],10)*60 + parseInt(m[2],10)) > mins) return i;
+  }
+  return -1;
+}
+
+var editingActualId = null;
+function actualHTML(dayId, a){
+  var h = '<div class="row actual'+(a.spont ? ' spont' : '')+'" data-actual-block="'+a.id+'"><div class="time">'+esc(a.time || '實際')+'</div>'
+        + '<div class="dot"><i></i></div><div class="body"><div class="stop actual'+(a.spont ? ' spont' : '')+'">'
+        + '<h3>'+esc(a.place)+'</h3>';
+  if (a.note) h += '<p>'+esc(a.note)+'</p>';
+  h += '<div class="tags"><span class="tag actual">實際行程</span>'
+     + (a.spont ? '<span class="tag spont">臨時決定</span>' : '') + '</div>'
+     + '<div>' + mapBtnHTML(a.place)
+     + '<span class="mini-actions" style="display:inline-flex;margin-top:10px">'
+     + '<button data-actual-edit="'+a.id+'">編輯</button>'
+     + '<button class="del" data-actual-del="'+a.id+'">刪除</button></span></div>'
+     + '</div></div></div>';
+  return h;
+}
+function timeMins(t){
+  var m = /^(\d{1,2}):(\d{2})$/.exec(t || '');
+  return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+}
+
+function renderDay(i){
+  current = i;
+  var day = DAYS[i];
+  var nextIdx = nextStopIndex(day);
+  var h = '<div class="day-head"><h2>'+day.date+'（'+day.dow.replace('週','')+'）'+esc(day.title)+'</h2>'
+        + '<div class="day-facts">'
+        + '<span class="fact">今晚住 <b>'+esc(day.stay)+'</b></span>'
+        + '<span class="fact cash">今天現金 <b>'+esc(day.cash)+'</b></span>'
+        + '</div>' + legendHTML() + '</div><div class="timeline">';
+  /* actual-visited entries merge into the timeline (by time when given) */
+  var pending = (store.actual[day.id] || []).slice().sort(function(a, b){
+    var ta = timeMins(a.time), tb = timeMins(b.time);
+    if (ta === null) return 1; if (tb === null) return -1; return ta - tb;
+  });
+  function flushActual(upToMins){
+    while (pending.length) {
+      var tm = timeMins(pending[0].time);
+      if (upToMins !== null && (tm === null || tm > upToMins)) break;
+      h += actualHTML(day.id, pending.shift());
+    }
+  }
+  day.items.forEach(function(it, idx){
+    if (!it.leg) flushActual(timeMins(it.t));
+    h += it.leg ? legHTML(it) : stopHTML(it, idx === nextIdx, day.id, idx);
+  });
+  flushActual(null);
+  h += '</div>';
+  h += '<section class="day-sec"><h2>實際去了哪裡<span class="hint">填了會變成綠色方塊出現在上面行程裡</span></h2>'
+     + '<form class="exp-form" id="actualForm">'
+     + '<label>實際去的地方<input id="aPlace" required placeholder="例如：Lock Tien 吃福建麵"></label>'
+     + '<div class="exp-grid"><label>時間（可不填）<input id="aTime" type="time"></label>'
+     + '<label>備註（可不填）<input id="aNote" placeholder="例如：花了 THB 180，很好吃"></label></div>'
+     + '<label class="spont-toggle"><input type="checkbox" id="aSpont"><span>臨時決定／不在預定內（紫色標示）</span></label>'
+     + '<button class="exp-submit" type="submit" id="actualSubmit">加入實際行程</button>'
+     + '<button class="exp-cancel" type="button" id="actualCancel">取消編輯</button>'
+     + '<p class="map-note">「地圖」按鈕需要網路，會開啟 Google 地圖搜尋；不內嵌地圖，這一頁本身離線可看、不佔空間。紀錄存在這支手機。</p>'
+     + '</form>'
+     + '<h2 style="margin-top:18px">今天備註<span class="saved-hint" id="noteSaved"></span></h2>'
+     + '<textarea class="day-note" id="dayNote" placeholder="其他想記的：按摩多少錢、明天要注意什麼…">'
+     + esc(store.notes[day.id] || '') + '</textarea></section>';
+  if (day.pack){
+    h += '<section class="day-sec"><h2>今天帶什麼<span class="hint">點一下打勾，不會存檔</span></h2><div class="pack-list">';
+    day.pack.forEach(function(item){
+      h += '<label class="pack-item"><input type="checkbox"><span>'+esc(item)+'</span></label>';
+    });
+    h += '</div></section>';
+  }
+  if (day.spots){
+    h += '<section class="day-sec"><h2>附近熱門值得去的點<span class="hint">有空再去，不用排滿</span></h2><ul class="spot-list">';
+    day.spots.forEach(function(sp){
+      h += '<li><span class="when">'+esc(sp[2]||'')+'</span><b>'+esc(sp[0])+'</b>：'+esc(sp[1])
+         + mapBtnHTML(sp[0]) + '</li>';
+    });
+    h += '</ul></section>';
+  }
+  h += dayExpenseHTML(day);
+  h += '<div class="day-nav">'
+     + '<button id="prevBtn">← '+(i>0?DAYS[i-1].date:'物品清單')+'</button>'
+     + (i < DAYS.length-1
+         ? '<button id="nextBtn" class="primary">'+DAYS[i+1].date+' '+esc(DAYS[i+1].title)+' →</button>'
+         : '<button id="nextBtn" class="primary">看費用總覽 →</button>')
+     + '</div>';
+  main.innerHTML = h;
+  bindDayNav(); bindCopy(); bindVisited(); bindActual(day); bindExpenseUI(day.date); syncTabs();
+  var note = document.getElementById('dayNote');
+  if (note) note.oninput = function(){
+    store.notes[day.id] = note.value; saveStore();
+    document.getElementById('noteSaved').textContent = '已存 ✓';
+  };
+}
+
+function bindActual(day){
+  function list(){ if (!store.actual[day.id]) store.actual[day.id] = []; return store.actual[day.id]; }
+  main.querySelectorAll('[data-actual-del]').forEach(function(b){
+    b.onclick = function(){
+      store.actual[day.id] = list().filter(function(a){ return a.id !== b.getAttribute('data-actual-del'); });
+      if (editingActualId === b.getAttribute('data-actual-del')) editingActualId = null;
+      saveStore(); renderDay(current);
+    };
+  });
+  main.querySelectorAll('[data-actual-edit]').forEach(function(b){
+    b.onclick = function(){
+      var a = list().filter(function(x){ return x.id === b.getAttribute('data-actual-edit'); })[0];
+      if (!a) return;
+      editingActualId = a.id;
+      document.getElementById('aPlace').value = a.place;
+      document.getElementById('aTime').value = a.time || '';
+      document.getElementById('aNote').value = a.note || '';
+      document.getElementById('aSpont').checked = !!a.spont;
+      document.getElementById('actualSubmit').textContent = '存好修改';
+      document.getElementById('actualCancel').style.display = 'block';
+      document.getElementById('actualForm').scrollIntoView({behavior:'smooth'});
+    };
+  });
+  document.getElementById('actualCancel').onclick = function(){ editingActualId = null; renderDay(current); };
+  document.getElementById('actualForm').onsubmit = function(ev){
+    ev.preventDefault();
+    var data = {
+      place: document.getElementById('aPlace').value.trim(),
+      time: document.getElementById('aTime').value,
+      note: document.getElementById('aNote').value.trim(),
+      spont: document.getElementById('aSpont').checked
+    };
+    if (!data.place) return;
+    var id = editingActualId;
+    if (id) {
+      list().forEach(function(a){ if (a.id === id) { a.place = data.place; a.time = data.time; a.note = data.note; a.spont = data.spont; } });
+      editingActualId = null;
+    } else {
+      id = 'a' + Date.now();
+      data.id = id;
+      list().push(data);
+    }
+    saveStore(); renderDay(current);
+    var block = main.querySelector('[data-actual-block="'+id+'"]');
+    if (block) block.scrollIntoView({behavior:'smooth', block:'center'});
+  };
+}
+
+function bindVisited(){
+  main.querySelectorAll('[data-visited]').forEach(function(b){
+    b.onclick = function(){
+      var k = b.getAttribute('data-visited');
+      var cur = store.visited[k] || '';
+      var next = cur === '' ? 'yes' : (cur === 'yes' ? 'no' : '');
+      if (next) store.visited[k] = next; else delete store.visited[k];
+      saveStore();
+      renderDay(current);
+    };
+  });
+}
+
+function renderPack(){
+  current = -2;
+  var total = 0;
+  PACK_GROUPS.forEach(function(g){ total += g[1].length; });
+  var h = '<div class="day-head"><h2>旅行物品清單</h2>'
+        + '<div class="sub">出發前照著打勾，點一下打勾、不會存檔・<span class="pack-progress" id="packProgress">已勾 0 / '+total+'</span></div></div>';
+  PACK_GROUPS.forEach(function(g){
+    h += '<section class="cost-sec"><h2>'+esc(g[0])+'</h2><div class="pack-list">';
+    g[1].forEach(function(item){
+      h += '<label class="pack-item"><input type="checkbox" class="pack-check"><span>'+esc(item)+'</span></label>';
+    });
+    h += '</div></section>';
+  });
+  h += AMENITIES_HTML;
+  h += '<div class="day-nav"><button id="nextBtn" class="primary">看 12/20 行程 →</button></div>'
+     + '<footer>住宿盥洗用品依官網／訂房頁列示・離線可看</footer>';
+  main.innerHTML = h;
+  var checks = main.querySelectorAll('.pack-check');
+  var progress = document.getElementById('packProgress');
+  checks.forEach(function(c){
+    c.onchange = function(){
+      var done = main.querySelectorAll('.pack-check:checked').length;
+      progress.textContent = '已勾 '+done+' / '+total+(done===total?'・全部帶齊了 ✓':'');
+    };
+  });
+  document.getElementById('nextBtn').onclick = function(){ go(0); };
+  syncTabs();
+}
+
+var editingId = null;
+
+function expenseRowHTML(e, showDay){
+  var bal = expBalance(e), paidAmt = expPaidAmt(e);
+  var bits = [e.cat];
+  if (showDay) bits.push(e.day);
+  bits.push(STATUS_LABEL[e.status] || e.status);
+  if (e.chargeDate) bits.push((e.status === 'scheduled' ? '扣款日 ' : '付尾款／扣款 ') + chargeText(e));
+  if (bal > 0 && paidAmt > 0) bits.push('已付訂金 ' + fmt(paidAmt) + '・尚欠 ' + fmt(bal));
+  else if (bal > 0) bits.push('尚欠 ' + fmt(bal));
+  return '<div class="exp-row'+(e.spont ? ' spont' : '')+'"><div class="name">'+esc(e.item)
+    + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
+    + '<small>'+esc(bits.join('・'))+'</small></div>'
+    + '<div><div class="amt '+(bal > 0 ? 'unpaid' : 'paid')+'">'+curLabel(e.cur)+fmt(e.amt)+'</div>'
+    + '<div class="exp-actions">'
+    + (bal > 0 ? '<button data-payoff="'+e.id+'">付清</button>' : '')
+    + '<button data-edit="'+e.id+'">編輯</button><button class="del" data-del="'+e.id+'">刪除</button>'
+    + '</div></div></div>';
+}
+
+function expenseFormHTML(fixedDay){
+  var catOpts = EXP_CATS.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('');
+  var statusOpts = Object.keys(STATUS_LABEL).map(function(k){
+    return '<option value="'+k+'">'+STATUS_LABEL[k]+'</option>';
+  }).join('');
+  var dayOpts = EXP_DAYS.map(function(d){ return '<option value="'+d+'">'+d+'</option>'; }).join('');
+  return '<h2 id="expFormTitle">新增一筆</h2><form class="exp-form" id="expForm">'
+    + (fixedDay
+        ? '<div class="fixed-day">日期固定：'+fixedDay+'（這一天），不用自己選</div>'
+        : '<label>日期<select id="fDay">'+dayOpts+'</select></label>')
+    + '<label>項目<input id="fItem" required placeholder="例如：晚餐、按摩、Grab、訂房"></label>'
+    + '<div class="exp-grid"><label>總金額<input id="fAmt" type="number" min="0" step="any" required placeholder="0"></label>'
+    + '<label>幣別<select id="fCur"><option value="THB">THB 泰銖</option><option value="NTD">NT$ 台幣</option></select></label></div>'
+    + '<div class="exp-grid"><label>分類<select id="fCat">'+catOpts+'</select></label>'
+    + '<label>狀態<select id="fStatus">'+statusOpts+'</select></label></div>'
+    + '<div class="exp-grid"><label>已付訂金／已付金額（沒有填 0）<input id="fDeposit" type="number" min="0" step="any" value="0"></label>'
+    + '<label>扣款日／付尾款日（可不填）<input id="fCharge" type="date"></label></div>'
+    + '<label class="spont-toggle"><input type="checkbox" id="fSpont"><span>臨時決定／不在預定內的花費（紫色標示）</span></label>'
+    + '<p class="balance-hint" id="fBalanceHint"></p>'
+    + '<button class="exp-submit" type="submit" id="expSubmit">加入記帳</button>'
+    + '<button class="exp-cancel" type="button" id="expCancel">取消編輯</button>'
+    + '</form>';
+}
+
+function dayExpenseHTML(day){
+  var rows = store.expenses.filter(function(e){ return e.day === day.date; });
+  var h = '<section class="day-sec" id="dayExpSec"><h2>今天記帳（'+day.date+'）'
+        + '<span class="hint">日期自動固定這天・總表在最後「記帳」分頁</span></h2>';
+  if (rows.length) {
+    h += '<p class="exp-sub">今天小計 '+subtotalText(totalsFor(rows))+'</p><div class="cost-list">'
+       + rows.map(function(e){ return expenseRowHTML(e, false); }).join('') + '</div>';
+  } else {
+    h += '<div class="exp-empty">今天還沒有記帳，在下面新增一筆。</div>';
+  }
+  h += '<section class="cost-sec">' + expenseFormHTML(day.date) + '</section></section>';
+  return h;
+}
+
+function refreshExpenseView(scrollToId){
+  if (current >= 0) renderDay(current); else renderExpenses();
+  if (scrollToId) {
+    var el = document.getElementById(scrollToId);
+    if (el) el.scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function bindExpenseUI(fixedDay){
+  var form = document.getElementById('expForm');
+  if (!form) return;
+  function updateHint(){
+    var amt = parseFloat(document.getElementById('fAmt').value) || 0;
+    var dep = parseFloat(document.getElementById('fDeposit').value) || 0;
+    var status = document.getElementById('fStatus').value;
+    var cur = document.getElementById('fCur').value;
+    if (status === 'paid') dep = amt;
+    var bal = Math.max(0, amt - dep);
+    document.getElementById('fBalanceHint').textContent = amt > 0
+      ? '已付 ' + curLabel(cur) + fmt(Math.min(amt, dep)) + '・尚欠 ' + curLabel(cur) + fmt(bal)
+      : '';
+  }
+  ['fAmt','fDeposit','fStatus','fCur'].forEach(function(id){
+    document.getElementById(id).oninput = updateHint;
+    document.getElementById(id).onchange = updateHint;
+  });
+  main.querySelectorAll('[data-payoff]').forEach(function(b){
+    b.onclick = function(){
+      var e = store.expenses.filter(function(x){ return x.id === b.getAttribute('data-payoff'); })[0];
+      if (e) { e.deposit = e.amt; e.status = 'paid'; saveStore(); refreshExpenseView(); }
+    };
+  });
+  main.querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick = function(){
+      store.expenses = store.expenses.filter(function(x){ return x.id !== b.getAttribute('data-del'); });
+      if (editingId === b.getAttribute('data-del')) editingId = null;
+      saveStore(); refreshExpenseView();
+    };
+  });
+  main.querySelectorAll('[data-edit]').forEach(function(b){
+    b.onclick = function(){
+      var e = store.expenses.filter(function(x){ return x.id === b.getAttribute('data-edit'); })[0];
+      if (!e) return;
+      editingId = e.id;
+      document.getElementById('fItem').value = e.item;
+      document.getElementById('fAmt').value = e.amt;
+      document.getElementById('fCur').value = e.cur;
+      document.getElementById('fCat').value = e.cat;
+      document.getElementById('fStatus').value = e.status;
+      document.getElementById('fDeposit').value = e.deposit || 0;
+      document.getElementById('fCharge').value = e.chargeDate || '';
+      document.getElementById('fSpont').checked = !!e.spont;
+      var fDay = document.getElementById('fDay');
+      if (fDay) fDay.value = e.day;
+      document.getElementById('expFormTitle').textContent =
+        '編輯這一筆' + (fixedDay && e.day !== fixedDay ? '（日期 ' + e.day + ' 不變）' : '');
+      document.getElementById('expSubmit').textContent = '存好修改';
+      document.getElementById('expCancel').style.display = 'block';
+      updateHint();
+      form.scrollIntoView({behavior:'smooth'});
+    };
+  });
+  document.getElementById('expCancel').onclick = function(){ editingId = null; refreshExpenseView(); };
+  form.onsubmit = function(ev){
+    ev.preventDefault();
+    var fDay = document.getElementById('fDay');
+    var data = {
+      item: document.getElementById('fItem').value.trim(),
+      amt: parseFloat(document.getElementById('fAmt').value) || 0,
+      cur: document.getElementById('fCur').value,
+      cat: document.getElementById('fCat').value,
+      status: document.getElementById('fStatus').value,
+      deposit: parseFloat(document.getElementById('fDeposit').value) || 0,
+      chargeDate: document.getElementById('fCharge').value,
+      spont: document.getElementById('fSpont').checked,
+      day: fDay ? fDay.value : fixedDay
+    };
+    if (!data.item) return;
+    if (data.status === 'paid') data.deposit = data.amt;
+    if (data.deposit >= data.amt && data.amt > 0) { data.deposit = data.amt; data.status = 'paid'; }
+    else if (data.deposit > 0 && data.status === 'unpaid') data.status = 'deposit';
+    if (editingId) {
+      store.expenses.forEach(function(e){
+        if (e.id === editingId) {
+          /* editing from a day tab keeps the entry's own date */
+          if (!fDay) data.day = e.day;
+          e.item = data.item; e.amt = data.amt; e.cur = data.cur; e.cat = data.cat;
+          e.status = data.status; e.deposit = data.deposit;
+          e.chargeDate = data.chargeDate; e.day = data.day; e.spont = data.spont;
+        }
+      });
+      editingId = null;
+    } else {
+      data.id = 'e' + Date.now();
+      store.expenses.push(data);
+    }
+    saveStore();
+    refreshExpenseView(fixedDay ? 'dayExpSec' : 'expFormTitle');
+  };
+}
+
+function renderExpenses(){
+  current = -3;
+  var t = totalsFor(store.expenses);
+  var h = '<div class="day-head"><h2>記帳總表</h2><div class="sub">每天分頁底部記的都會匯到這裡，可依日期或分類看，存在這支手機、離線也能記</div>' + legendHTML() + '</div>';
+  h += '<section class="cost-sec"><div class="exp-total">'
+     + '<div class="box"><div class="n">泰銖總計 THB</div><div class="a">'+fmt(t.THB.total)+'</div><small>已付 '+fmt(t.THB.paid)+'・尚欠 '+fmt(t.THB.balance)+'</small></div>'
+     + '<div class="box"><div class="n">台幣總計 NT$</div><div class="a">'+fmt(t.NTD.total)+'</div><small>已付 '+fmt(t.NTD.paid)+'・尚欠 '+fmt(t.NTD.balance)+'</small></div>'
+     + '</div>'
+     + '<div class="rate-row"><span>匯率估算 1 THB = NT$</span><input id="rateInput" type="number" step="0.01" min="0" value="'+store.rate+'">'
+     + '<span>全部換算約 <b>NT$'+fmt(t.NTD.total + t.THB.total * store.rate)+'</b>（僅估算）</span></div></section>';
+
+  /* balance-due list, soonest charge date first */
+  var due = store.expenses.filter(function(e){ return expBalance(e) > 0; }).sort(function(a, b){
+    if (!a.chargeDate && !b.chargeDate) return EXP_DAYS.indexOf(a.day) - EXP_DAYS.indexOf(b.day);
+    if (!a.chargeDate) return 1;
+    if (!b.chargeDate) return -1;
+    return a.chargeDate < b.chargeDate ? -1 : 1;
+  });
+  h += '<section class="cost-sec"><h2>待付／將扣款<span class="hint">依扣款日排序</span></h2>';
+  if (due.length) {
+    h += '<div class="cost-list">' + due.map(function(e){
+      return '<div class="exp-row'+(e.spont ? ' spont' : '')+'"><div class="name">'+esc(e.item)
+        + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
+        + '<small>'+esc(e.day+'・'+e.cat+'・'+STATUS_LABEL[e.status]
+        + (expPaidAmt(e) > 0 ? '・已付訂金 '+fmt(expPaidAmt(e))+'／總額 '+fmt(e.amt) : ''))+'</small></div>'
+        + '<div><div class="due-amt">尚欠 '+curLabel(e.cur)+fmt(expBalance(e))
+        + '<small>'+(e.chargeDate ? chargeText(e)+' 扣款／付尾款' : '扣款日未定，可編輯設定')+'</small></div>'
+        + '<div class="exp-actions"><button data-payoff="'+e.id+'">付清</button>'
+        + '<button data-edit="'+e.id+'">編輯</button></div></div></div>';
+    }).join('') + '</div>';
+  } else {
+    h += '<div class="exp-empty">全部付清了，沒有待付項目。</div>';
+  }
+  h += '</section>';
+
+  h += '<div class="exp-view" role="group" aria-label="記帳分組方式">'
+     + '<button id="viewDay" aria-pressed="'+(store.expView === 'day')+'">依日期</button>'
+     + '<button id="viewCat" aria-pressed="'+(store.expView === 'cat')+'">依分類</button></div>';
+
+  var groups = store.expView === 'cat' ? EXP_CATS : EXP_DAYS;
+  groups.forEach(function(g){
+    var rows = store.expenses.filter(function(e){
+      return store.expView === 'cat' ? e.cat === g : e.day === g;
+    });
+    if (!rows.length) return;
+    h += '<section class="cost-sec"><h2>'+g+'<span class="hint">小計 '+subtotalText(totalsFor(rows))+'</span></h2>'
+       + '<div class="cost-list">'
+       + rows.map(function(e){ return expenseRowHTML(e, store.expView === 'cat'); }).join('')
+       + '</div></section>';
+  });
+
+  h += '<section class="cost-sec">' + expenseFormHTML(null) + '</section>'
+     + '<div class="day-nav"><button id="prevBtn">← 回費用總覽</button><button id="nextBtn" class="primary">回 12/20 行程 →</button></div>'
+     + '<footer>記帳資料存在這支手機的瀏覽器裡・離線可看</footer>';
+  main.innerHTML = h;
+  syncTabs();
+  document.getElementById('rateInput').onchange = function(ev){
+    var v = parseFloat(ev.target.value);
+    if (v > 0) { store.rate = v; saveStore(); renderExpenses(); }
+  };
+  document.getElementById('viewDay').onclick = function(){ store.expView = 'day'; saveStore(); renderExpenses(); };
+  document.getElementById('viewCat').onclick = function(){ store.expView = 'cat'; saveStore(); renderExpenses(); };
+  bindExpenseUI(null);
+  document.getElementById('prevBtn').onclick = function(){ go(-1); };
+  document.getElementById('nextBtn').onclick = function(){ go(0); };
+}
+
+function renderCosts(){
+  current = -1;
+  main.innerHTML = COST_HTML
+    + '<div class="day-nav"><button id="prevBtn">← 回 12/26 行程</button>'
+    + '<button id="nextBtn" class="primary">去記帳 →</button></div>'
+    + '<footer>行程資料更新：2026/12/19・離線可看</footer>';
+  document.getElementById('prevBtn').onclick = function(){ go(DAYS.length-1); };
+  document.getElementById('nextBtn').onclick = function(){ go(-3); };
+  syncTabs();
+}
+
+function bindDayNav(){
+  var p = document.getElementById('prevBtn'), n = document.getElementById('nextBtn');
+  if (p) p.onclick = function(){ go(current > 0 ? current-1 : -2); };
+  if (n) n.onclick = function(){ current < DAYS.length-1 ? go(current+1) : go(-1); };
+}
+
+function bindCopy(){
+  var btns = main.querySelectorAll('[data-copy]');
+  btns.forEach(function(b){
+    b.onclick = function(){
+      var text = b.getAttribute('data-copy');
+      function done(){ b.textContent = '已複製 ✓'; setTimeout(function(){ b.textContent='複製地址給司機看'; }, 2000); }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+      } else fallback();
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch(e){ b.textContent = text; }
+        document.body.removeChild(ta);
+      }
+    };
+  });
+}
+
+function go(i){
+  if (i === -2) renderPack();
+  else if (i === -1) renderCosts();
+  else if (i === -3) renderExpenses();
+  else renderDay(i);
+  window.scrollTo(0, 0);
+}
+
+function syncTabs(){
+  /* tab order: packing, days..., costs */
+  var tabs = tabGrid.querySelectorAll('.tab');
+  tabs.forEach(function(tab, idx){
+    var sel = (current === -2) ? idx === 0
+            : (current === -1) ? idx === DAYS.length + 1
+            : (current === -3) ? idx === DAYS.length + 2
+            : idx === current + 1;
+    tab.setAttribute('aria-selected', sel ? 'true' : 'false');
+  });
+}
+
+/* build tabs */
+(function(){
+  var tIdx = todayIndex();
+  var h = '<button class="tab" role="tab" data-i="-2" aria-selected="false">'
+        + '<span class="d">物品</span><span class="w">行李清單</span><span class="today-dot"></span></button>';
+  DAYS.forEach(function(day, i){
+    h += '<button class="tab'+(i===tIdx?' is-today':'')+'" role="tab" data-i="'+i+'" aria-selected="false">'
+       + '<span class="d">'+day.date+'</span><span class="w">'+day.dow+'</span>'
+       + '<span class="today-dot"></span></button>';
+  });
+  h += '<button class="tab" role="tab" data-i="-1" aria-selected="false">'
+     + '<span class="d">費用</span><span class="w">時刻表</span><span class="today-dot"></span></button>';
+  h += '<button class="tab" role="tab" data-i="-3" aria-selected="false">'
+     + '<span class="d">記帳</span><span class="w">每天花費</span><span class="today-dot"></span></button>';
+  tabGrid.innerHTML = h;
+  tabGrid.querySelectorAll('.tab').forEach(function(tab){
+    tab.onclick = function(){ go(parseInt(tab.getAttribute('data-i'),10)); };
+  });
+  go(tIdx >= 0 ? tIdx : -2); /* before the trip, open on the packing list */
+})();
+</script>
+</body>
+</html>
