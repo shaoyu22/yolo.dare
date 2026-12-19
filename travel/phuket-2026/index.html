@@ -638,6 +638,8 @@ if (!store.notes) store.notes = {};
 if (!store.actual) store.actual = {};
 if (!store.rate) store.rate = 0.97;
 if (!store.expView) store.expView = 'day';
+if (!store.pack) store.pack = {};
+if (!store.packCustom) store.packCustom = [];
 function saveStore(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){} }
 if (!store.expenses) {
   store.expenses = DEFAULT_EXPENSES.slice();
@@ -850,9 +852,9 @@ function renderDay(i){
      + '<textarea class="day-note" id="dayNote" placeholder="其他想記的：按摩多少錢、明天要注意什麼…">'
      + esc(store.notes[day.id] || '') + '</textarea></section>';
   if (day.pack){
-    h += '<section class="day-sec"><h2>今天帶什麼<span class="hint">點一下打勾，不會存檔</span></h2><div class="pack-list">';
+    h += '<section class="day-sec"><h2>今天帶什麼<span class="hint">勾選會存在這支手機</span></h2><div class="pack-list">';
     day.pack.forEach(function(item){
-      h += '<label class="pack-item"><input type="checkbox"><span>'+esc(item)+'</span></label>';
+      h += '<label class="pack-item"><input type="checkbox" class="pack-check-day" data-pack="'+esc(item)+'"'+(store.pack[item]?' checked':'')+'><span>'+esc(item)+'</span></label>';
     });
     h += '</div></section>';
   }
@@ -873,6 +875,13 @@ function renderDay(i){
      + '</div>';
   main.innerHTML = h;
   bindDayNav(); bindCopy(); bindVisited(); bindActual(day); bindExpenseUI(day.date); syncTabs();
+  main.querySelectorAll('.pack-check-day').forEach(function(c){
+    c.onchange = function(){
+      if (c.checked) store.pack[c.getAttribute('data-pack')] = 1;
+      else delete store.pack[c.getAttribute('data-pack')];
+      saveStore();
+    };
+  });
   var note = document.getElementById('dayNote');
   if (note) note.oninput = function(){
     store.notes[day.id] = note.value; saveStore();
@@ -945,25 +954,74 @@ function renderPack(){
   current = -2;
   var total = 0;
   PACK_GROUPS.forEach(function(g){ total += g[1].length; });
+  total += store.packCustom.length;
   var h = '<div class="day-head"><h2>旅行物品清單</h2>'
-        + '<div class="sub">出發前照著打勾，點一下打勾、不會存檔・<span class="pack-progress" id="packProgress">已勾 0 / '+total+'</span></div></div>';
+        + '<div class="sub">出發前照著打勾，勾選會存在這支手機的瀏覽器裡・<span class="pack-progress" id="packProgress">已勾 0 / '+total+'</span></div></div>';
   PACK_GROUPS.forEach(function(g){
     h += '<section class="cost-sec"><h2>'+esc(g[0])+'</h2><div class="pack-list">';
     g[1].forEach(function(item){
-      h += '<label class="pack-item"><input type="checkbox" class="pack-check"><span>'+esc(item)+'</span></label>';
+      h += '<label class="pack-item"><input type="checkbox" class="pack-check" data-pack="'+esc(item)+'"'+(store.pack[item]?' checked':'')+'><span>'+esc(item)+'</span></label>';
     });
     h += '</div></section>';
   });
+  h += '<section class="cost-sec"><h2>個人用品（自訂）</h2><div class="pack-list">';
+  if (!store.packCustom.length) h += '<p style="color:var(--muted);padding:10px 0">還沒有自訂用品，在下面輸入新增。</p>';
+  store.packCustom.forEach(function(item){
+    h += '<div class="pack-item"><input type="checkbox" class="pack-check" data-pack="custom:'+esc(item)+'"'+(store.pack['custom:'+item]?' checked':'')+'><span style="flex:1">'+esc(item)+'</span>'
+       + '<button type="button" class="pack-edit" data-item="'+esc(item)+'" style="border:none;background:none;color:var(--teal);font-size:14px;cursor:pointer">編輯</button>'
+       + '<button type="button" class="pack-del" data-item="'+esc(item)+'" style="border:none;background:none;color:var(--muted);font-size:14px;cursor:pointer">刪除</button></div>';
+  });
+  h += '</div><form id="packAddForm" style="display:flex;gap:8px;margin-top:10px">'
+     + '<input id="packAddInput" placeholder="新增個人用品，例如：隱形眼鏡藥水" style="flex:1;padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;font-size:16px;background:var(--card);color:inherit">'
+     + '<button type="submit" style="padding:11px 18px;border:none;border-radius:12px;background:var(--teal);color:#fff;font-size:16px;cursor:pointer">新增</button></form></section>';
   h += AMENITIES_HTML;
-  h += '<div class="day-nav"><button id="nextBtn" class="primary">看 12/20 行程 →</button></div>'
+  h += '<div class="day-nav"><button id="clearPackBtn">清除全部勾選</button><button id="nextBtn" class="primary">看 12/20 行程 →</button></div>'
      + '<footer>住宿盥洗用品依官網／訂房頁列示・離線可看</footer>';
   main.innerHTML = h;
   var checks = main.querySelectorAll('.pack-check');
   var progress = document.getElementById('packProgress');
+  function updProgress(){
+    var done = main.querySelectorAll('.pack-check:checked').length;
+    progress.textContent = '已勾 '+done+' / '+total+(done===total?'・全部帶齊了 ✓':'');
+  }
   checks.forEach(function(c){
     c.onchange = function(){
-      var done = main.querySelectorAll('.pack-check:checked').length;
-      progress.textContent = '已勾 '+done+' / '+total+(done===total?'・全部帶齊了 ✓':'');
+      if (c.checked) store.pack[c.getAttribute('data-pack')] = 1;
+      else delete store.pack[c.getAttribute('data-pack')];
+      saveStore(); updProgress();
+    };
+  });
+  updProgress();
+  document.getElementById('clearPackBtn').onclick = function(){
+    if (!confirm('清除清單全部勾選？記帳和已去標記不會被刪。')) return;
+    store.pack = {}; saveStore(); renderPack();
+  };
+  document.getElementById('packAddForm').onsubmit = function(ev){
+    ev.preventDefault();
+    var v = document.getElementById('packAddInput').value.trim();
+    if (!v) return;
+    if (store.packCustom.indexOf(v) >= 0) { alert('這一項已經在清單裡了'); return; }
+    store.packCustom.push(v); saveStore(); renderPack();
+  };
+  main.querySelectorAll('.pack-del').forEach(function(b){
+    b.onclick = function(){
+      var item = b.getAttribute('data-item');
+      if (!confirm('刪除自訂用品「'+item+'」？')) return;
+      store.packCustom = store.packCustom.filter(function(x){ return x !== item; });
+      delete store.pack['custom:'+item];
+      saveStore(); renderPack();
+    };
+  });
+  main.querySelectorAll('.pack-edit').forEach(function(b){
+    b.onclick = function(){
+      var item = b.getAttribute('data-item');
+      var v = prompt('修改用品名稱', item);
+      if (v === null) return;
+      v = v.trim(); if (!v || v === item) return;
+      if (store.packCustom.indexOf(v) >= 0) { alert('這一項已經在清單裡了'); return; }
+      store.packCustom = store.packCustom.map(function(x){ return x === item ? v : x; });
+      if (store.pack['custom:'+item]) { store.pack['custom:'+v] = 1; delete store.pack['custom:'+item]; }
+      saveStore(); renderPack();
     };
   });
   document.getElementById('nextBtn').onclick = function(){ go(0); };
