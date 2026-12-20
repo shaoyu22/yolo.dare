@@ -365,41 +365,32 @@
   .spont-toggle{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:700;color:var(--spont);
     background:var(--spont-soft);border:1.5px solid var(--spont);border-radius:12px;padding:11px 13px;cursor:pointer}
   .spont-toggle input{width:24px;height:24px;flex:0 0 24px;accent-color:var(--spont);cursor:pointer}
-  /* booked-tour notes */
-  .tour-note{background:var(--card);border:2px solid var(--teal);border-radius:16px;
-    padding:14px 15px;box-shadow:var(--shadow)}
-  .tour-note h3{margin:0;font-size:17.5px;line-height:1.4}
-  .tour-note .pickup{margin:8px 0 0;font-size:15.5px}
-  .tour-note .pickup b{color:var(--teal)}
-  .tour-link{display:inline-block;margin-top:10px;font-size:15px;font-weight:800;
-    background:var(--teal);color:#fff;border-radius:10px;min-height:44px;line-height:44px;
-    padding:0 16px;text-decoration:none}
-  .tour-rows{margin-top:12px;border-top:1px solid var(--border)}
-  .tour-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:15.5px}
-  .tour-row:last-child{border-bottom:none;padding-bottom:2px}
-  .tour-row .k{flex:0 0 74px;font-weight:800;color:var(--teal)}
-  .tour-row .v{flex:1;min-width:0}
-  .tour-row.no .k{color:var(--coral)}
-  .tour-row .v b{color:var(--coral)}
-  /* custom packing items */
-  .pack-item .grow{flex:1;min-width:0}
-  .pack-mini{appearance:none;font:inherit;font-size:13.5px;font-weight:700;border-radius:8px;
-    padding:6px 11px;min-height:36px;cursor:pointer;background:var(--teal-soft);
-    color:var(--teal);border:1px solid var(--teal);white-space:nowrap}
-  .pack-mini.del{background:var(--coral-soft);color:var(--coral);border-color:var(--coral)}
-  .pack-add{display:flex;gap:8px;margin-top:10px}
-  .pack-add input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);
-    background:var(--card);border:1.5px solid var(--border);border-radius:12px;
-    padding:11px 12px;min-height:48px}
-  .pack-add button{appearance:none;font:inherit;font-size:16px;font-weight:800;
-    padding:11px 18px;border:none;border-radius:12px;background:var(--teal);
-    color:#fff;cursor:pointer;min-height:48px;white-space:nowrap}
-  .pack-msg{color:var(--coral);font-size:14.5px;font-weight:700;margin:8px 0 0;min-height:0}
-  .pack-empty{color:var(--muted);padding:10px 0;margin:0}
   @media print{
     nav.tabs,.day-nav,.copy-btn{display:none}
     body{background:#fff}
   }
+
+  /* fx + split + journal + itinerary edit */
+  .split-checks{display:flex;flex-wrap:wrap;gap:8px}
+  .split-checks label{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--border);border-radius:999px;padding:8px 14px;font-size:15px;color:var(--ink);cursor:pointer}
+  .split-checks input{width:20px;height:20px;min-height:0;accent-color:var(--teal)}
+  .member-add{display:flex;gap:8px}
+  .member-add button{appearance:none;font:inherit;font-weight:800;border-radius:10px;border:1.5px solid var(--teal);background:var(--teal-soft);color:var(--teal);padding:0 18px;cursor:pointer;white-space:nowrap}
+  .conv-amt{display:block;color:var(--muted);font-size:13.5px;font-weight:700;text-align:right}
+  .settle-row{display:flex;justify-content:space-between;gap:10px;padding:11px 15px;border-top:1px solid var(--border);font-size:16px}
+  .settle-row:first-child{border-top:none}
+  .settle-row b{color:var(--teal);white-space:nowrap}
+  .journal-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:13px 15px;box-shadow:var(--shadow);margin-top:10px}
+  .journal-card .j-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:700}
+  .journal-card .j-mood{font-size:20px}
+  .journal-card p{margin:6px 0 0;font-size:16px;line-height:1.55;white-space:pre-wrap}
+  .journal-card img,.journal-card video{width:100%;border-radius:12px;margin-top:10px;display:block}
+  .journal-card .j-del{appearance:none;font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:5px 10px;cursor:pointer;background:var(--coral-soft);color:var(--coral);border:1px solid var(--coral)}
+  .mood-row{display:flex;flex-wrap:wrap;gap:8px}
+  .mood-row button{appearance:none;font:inherit;font-size:15px;border-radius:999px;padding:8px 14px;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--border)}
+  .mood-row button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:800}
+  .itin-edit-btn{margin-top:10px;margin-left:8px;appearance:none;font:inherit;font-size:14.5px;font-weight:800;border-radius:999px;min-height:42px;padding:8px 16px;cursor:pointer;background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
+  .itin-edited{color:var(--coral);font-size:13px;font-weight:800}
 </style>
 </head>
 <body>
@@ -454,17 +445,10 @@ var DAYS = [
 
 { id:"1221", date:"12/21", dow:"週一", title:"Maya Bay 快艇", stay:"Tee Pak Dee Resident",
   cash:"公園費現金 THB 400 帶身上",
-  tour:{ title:"Phi Phi／Maya Bay／Khai 快艇團（Book Phuket Tours）",
-    url:"https://bookphukettours.com/product/phi-phi-maya-bay-khai-speedboat-phuket/",
-    pickup:"接送已確認：<b>08:45–09:00（泰國時間）</b>在 Tee Pak Dee Resident 大廳等，提前 5 分鐘到。業者 COCO LOCO!，voucher <b>CL-1370</b> 用手機截圖出示。當天接送有問題打 <b>+66 64 125 9156</b>。",
-    breakfast:"有附輕早餐，在 Rassada Pier 碼頭吃。",
-    included:"Rassada Pier 輕早餐、Phi Phi Don 泰式自助午餐、水果／水／軟性飲料、面鏡＋呼吸管、救生衣、保險、飯店來回接送。",
-    excluded:"國家公園費 <b>THB 400 現金</b>當天另外付；酒類和個人消費不含。",
-    back:"預計 17:00–17:30 回到飯店。" },
-  pack:["泳衣先穿在衣服裡面","大毛巾","一套換洗衣物（含內衣褲）","防曬乳（下水前補、浮潛後補）","太陽眼鏡＋帽子","防水手機袋","公園費現金 THB 400","voucher CL-1370 截圖存手機","水（船上有也自己帶一瓶）","暈船藥（會暈的話上船前先吃）"],
+  pack:["泳衣先穿在衣服裡面","大毛巾","一套換洗衣物（含內衣褲）","防曬乳（下水前補、浮潛後補）","太陽眼鏡＋帽子","防水手機袋","公園費現金 THB 400","水（船上有也自己帶一瓶）","暈船藥（會暈的話上船前先吃）"],
   spots:[["Old Town 按摩","老城一帶按摩店多，出海回來按一小時，上班前放鬆","今晚"],["Raya／One Chun 泰南菜晚餐","兩間都在 Old Town 步行可到，moo hong 滷五花肉、螃蟹咖哩，選一間就好","今晚晚餐"]],
   items:[
-    {t:"08:45", t2:"–09:00", title:"飯店接送（已確認）", desc:"泰國時間 08:45–09:00 在 Tee Pak Dee Resident 大廳等，提前 5 分鐘到。業者 COCO LOCO!，voucher CL-1370 用手機截圖出示。當天接送有問題打 +66 64 125 9156。", tags:[["paid","接送已確認"],["cash","現金 THB 400 公園費"],["paid","團費已付 NT$1,805"]]},
+    {t:"07:15", t2:"–08:45", title:"飯店接送出發", desc:"Book Phuket Tours 快艇團，確切接送時間看確認信（出發前 2–3 天寄到 email，也看垃圾信箱）。", tags:[["cash","現金 THB 400 公園費"],["paid","團費已付 NT$1,805"]]},
     {leg:"boat", title:"快艇出海", meta:"接送＋快艇都含在團費裡，不用另外叫車。"},
     {t:"白天", title:"Maya Bay 行程", desc:"登 Maya Bay 棧道、Pileh 游泳、Phi Phi Don 午餐、Khai 浮潛。"},
     {leg:"van", title:"送回飯店", meta:"團體接送回 Tee Pak Dee。"},
@@ -476,19 +460,12 @@ var DAYS = [
 
 { id:"1222", date:"12/22", dow:"週二", title:"Panak 獨木舟快艇", stay:"Tee Pak Dee Resident",
   cash:"公園費現金 THB 300 帶身上",
-  tour:{ title:"James Bond／Panak 獨木舟快艇團（Book Phuket Tours）",
-    url:"https://bookphukettours.com/product/james-bond-island-speedboat-phuket/",
-    pickup:"接送確切時間<b>尚未確認</b>，預計 <b>07:00–08:00（泰國時間）</b>在 Tee Pak Dee Resident 接人。確認信還沒收到，<b>12/20 早上再確認一次</b>（也看垃圾信箱）。",
-    breakfast:"<b>沒有附早餐</b>，行程頁只寫碼頭／船上有茶點（refreshments）。下班後、接送前先自己吃一點。",
-    included:"Koh Panyee 泰式自助午餐、嚮導陪同獨木舟＋裝備、碼頭費、水果／水／軟性飲料、救生衣、保險、飯店來回接送。",
-    excluded:"國家公園費 <b>THB 300 現金</b>當天另外付；早餐和個人消費不含。",
-    back:"快艇 09:30 出發，預計 16:30–17:00 回到飯店。" },
-  pack:["泳衣先穿在衣服裡面","大毛巾","一套換洗衣物（含內衣褲）","可以弄濕的衣服＋拖鞋（獨木舟進洞會濕）","防曬乳","太陽眼鏡＋帽子","防水手機袋","公園費現金 THB 300","接送確認信截圖（12/20 早上確認後存）","水"],
+  pack:["泳衣先穿在衣服裡面","大毛巾","一套換洗衣物（含內衣褲）","可以弄濕的衣服＋拖鞋（獨木舟進洞會濕）","防曬乳","太陽眼鏡＋帽子","防水手機袋","公園費現金 THB 300","水"],
   spots:[["夜市開放日注意","Naka Weekend Market 只開週六日、Indy Night Market 只開週三至週五，今晚都沒開，所以夜市選項只有 Chillva","先看清楚"]],
   items:[
     {t:"06:00", title:"下班", desc:"直接等接送，不用睡了。"},
-    {t:"07:00", t2:"–08:00", title:"快艇接送（時間待確認）", desc:"預計泰國時間 07:00–08:00 在 Tee Pak Dee Resident 接人，確切時間還沒確認，確認信也還沒收到，12/20 早上再確認一次。這團不附早餐，下班後先自己吃一點。", tags:[["cash","接送待確認"],["cash","現金 THB 300 公園費"],["paid","團費已付 NT$1,805"]]},
-    {leg:"boat", title:"快艇出海", meta:"接送＋快艇都含在團費裡，快艇 <b>09:30</b> 出發。碼頭／船上只有茶點，沒有附早餐。"},
+    {t:"07:00", t2:"–08:00", title:"快艇接送出發", desc:"Book Phuket Tours，確切時間看確認信。", tags:[["cash","現金 THB 300 公園費"],["paid","團費已付 NT$1,805"]]},
+    {leg:"boat", title:"快艇出海", meta:"接送＋快艇都含在團費裡。"},
     {t:"白天", title:"Panak＋James Bond 島行程", desc:"Panak 進洞獨木舟＋Talu 紅樹林、James Bond 島、Panyee 午餐、Naka 海灘。"},
     {leg:"van", title:"送回飯店", meta:"團體接送回 Tee Pak Dee。"},
     {t:"16:30", t2:"–17:00", title:"回到飯店", desc:"今天回來得早，傍晚時間充裕，下面兩個備選二選一：Rang Hill 看夕陽吃晚餐，或 Chillva 夜市。累了就直接睡到上班前，不用兩個都去。"},
@@ -621,8 +598,7 @@ var COST_HTML =
 
  '<section class="cost-sec"><h2>重要提醒</h2><ul class="remind">' +
    '<li><b>TDAC 入境卡</b>：12/17 起到 tdac.immigration.go.th 填，免費。第一晚地址填 Tee Pak Dee Resident。</li>' +
-   '<li><b>12/21 接送已確認</b>：08:45–09:00（泰國時間）在 Tee Pak Dee 大廳等，提前 5 分鐘到，voucher CL-1370 手機截圖出示，業者 COCO LOCO!，電話 +66 64 125 9156。</li>' +
-   '<li><b>12/22 接送待確認</b>：預計 07:00–08:00 在 Tee Pak Dee 接人，確認信還沒收到，12/20 早上再確認一次（也看垃圾信箱）。這團不附早餐。</li>' +
+   '<li><b>接送確認信</b>：出發前 2–3 天寄到 email，記得看垃圾信箱，確認 12/21、12/22 接送時間。</li>' +
    '<li><b>刷卡</b>：選泰銖結帳，不要選台幣。</li>' +
    '<li><b>行動電源</b>：放隨身座位下方，飛機上不能使用。</li>' +
    '<li><b>地圖按鈕</b>：行程裡的「地圖」按鈕需要網路，會開啟 Google 地圖搜尋；不內嵌地圖，這一頁本身離線可看、不佔空間。</li>' +
@@ -686,6 +662,9 @@ if (!store.rate) store.rate = 0.97;
 if (!store.expView) store.expView = 'day';
 if (!store.pack) store.pack = {};
 if (!store.packCustom) store.packCustom = [];
+if (!store.members || !store.members.length) store.members = ['我'];
+if (!store.journal) store.journal = {};
+if (!store.itinEdits) store.itinEdits = {};
 function saveStore(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){} }
 if (!store.expenses) {
   store.expenses = DEFAULT_EXPENSES.slice();
@@ -712,6 +691,54 @@ function fmt(n){
   return (neg ? '-' : '') + s;
 }
 function curLabel(cur){ return cur === 'THB' ? 'THB ' : 'NT$'; }
+function otherCur(cur){ return cur === 'THB' ? 'NTD' : 'THB'; }
+function convertAmt(amt, cur, rate){
+  rate = Number(rate) > 0 ? Number(rate) : store.rate;
+  return cur === 'THB' ? amt * rate : amt / rate;
+}
+function expNTD(e){
+  var rate = Number(e.rate) > 0 ? Number(e.rate) : store.rate;
+  return e.cur === 'THB' ? (Number(e.amt) || 0) * rate : (Number(e.amt) || 0);
+}
+function computeSettlement(expenses, rate){
+  var net = {}, used = 0;
+  expenses.forEach(function(e){
+    if (!e.payer || !e.splitWith || !e.splitWith.length) return;
+    used++;
+    var total = e.cur === 'THB' ? (Number(e.amt) || 0) * (Number(e.rate) > 0 ? Number(e.rate) : rate) : (Number(e.amt) || 0);
+    var share = total / e.splitWith.length;
+    net[e.payer] = (net[e.payer] || 0) + total;
+    e.splitWith.forEach(function(m){ net[m] = (net[m] || 0) - share; });
+  });
+  var debtors = [], creditors = [];
+  Object.keys(net).forEach(function(m){
+    var v = Math.round(net[m] * 100) / 100;
+    if (v < -0.005) debtors.push({name:m, amt:-v});
+    else if (v > 0.005) creditors.push({name:m, amt:v});
+  });
+  debtors.sort(function(a,b){ return b.amt - a.amt; });
+  creditors.sort(function(a,b){ return b.amt - a.amt; });
+  var transfers = [], i = 0, j = 0;
+  while (i < debtors.length && j < creditors.length) {
+    var pay = Math.min(debtors[i].amt, creditors[j].amt);
+    pay = Math.round(pay * 100) / 100;
+    if (pay > 0) transfers.push({from:debtors[i].name, to:creditors[j].name, amt:pay});
+    debtors[i].amt -= pay; creditors[j].amt -= pay;
+    if (debtors[i].amt < 0.005) i++;
+    if (creditors[j].amt < 0.005) j++;
+  }
+  return {net:net, transfers:transfers, used:used};
+}
+function itinItem(it, dayId, idx){
+  var ed = store.itinEdits[dayId + '_' + idx];
+  if (!ed) return it;
+  var out = {}; for (var k in it) out[k] = it[k];
+  if (ed.t !== undefined) out.t = ed.t;
+  if (ed.title !== undefined) out.title = ed.title;
+  if (ed.desc !== undefined) out.desc = ed.desc;
+  out._edited = true;
+  return out;
+}
 function expBalance(e){ return Math.max(0, (Number(e.amt) || 0) - (Number(e.deposit) || 0)); }
 function expPaidAmt(e){ return Math.min(Number(e.amt) || 0, Number(e.deposit) || 0); }
 function chargeText(e){
@@ -777,9 +804,10 @@ var main = document.getElementById('main');
 var tabGrid = document.getElementById('tabGrid');
 var current = -2; /* index into DAYS, -1 costs, -2 packing, -3 expenses */
 
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
-function stopHTML(it, isNext, dayId, idx){
+function stopHTML(rawIt, isNext, dayId, idx){
+  var it = itinItem(rawIt, dayId, idx);
   var tags = '';
   if (isNext) tags += '<span class="tag next">接下來</span>';
   (it.tags||[]).forEach(function(tg){ tags += '<span class="tag '+tg[0]+'">'+esc(tg[1])+'</span>'; });
@@ -796,12 +824,16 @@ function stopHTML(it, isNext, dayId, idx){
   var vLabel = vState==='yes' ? '✓ 實際去了' : (vState==='no' ? '✕ 實際沒去' : '實際去了嗎？點一下標記');
   var mapQ = MAP_Q[it.title] || it.addr;
   h += '<div>' + (mapQ ? mapBtnHTML(mapQ) : '')
-     + '<button class="visited-btn'+(vState?' '+vState:'')+'" data-visited="'+vKey+'">'+vLabel+'</button></div>';
+     + '<button class="visited-btn'+(vState?' '+vState:'')+'" data-visited="'+vKey+'">'+vLabel+'</button>'
+     + '<button class="itin-edit-btn" data-itin-edit="'+vKey+'">編輯行程</button>'
+     + (it._edited ? '<button class="itin-edit-btn" data-itin-restore="'+vKey+'">還原</button> <span class="itin-edited">已修改</span>' : '')
+     + '</div>';
   h += '</div></div></div>';
   return h;
 }
 
-function legHTML(it){
+function legHTML(rawIt, dayId, idx){
+  var it = itinItem(rawIt, dayId, idx);
   var h = '<div class="row leg'+(it.leg==='walk'?' walk':'')+'"><div class="time"></div>'
         + '<div class="dot"><i></i></div><div class="body"><div class="leg-card">'
         + '<div class="leg-top"><span class="leg-ico">'+(ICONS[it.leg]||ICONS.car)+'</span>'
@@ -813,23 +845,11 @@ function legHTML(it){
     h += '</div>';
   }
   if (it.walk) h += '<span class="walk-verdict '+(it.walk.ok?'yes':'no')+'">'+(it.walk.ok?'✓ ':'✕ ')+esc(it.walk.text)+'</span>';
+  h += '<div><button class="itin-edit-btn" data-itin-edit="'+dayId+'_'+idx+'">編輯標題</button>'
+     + (it._edited ? '<button class="itin-edit-btn" data-itin-restore="'+dayId+'_'+idx+'">還原</button> <span class="itin-edited">已修改</span>' : '')
+     + '</div>';
   h += '</div></div></div>';
   return h;
-}
-
-function tourNoteHTML(day){
-  if (!day.tour) return '';
-  var t = day.tour;
-  return '<section class="day-sec"><h2>行程備註（訂購內容）</h2><div class="tour-note">'
-    + '<h3>'+esc(t.title)+'</h3>'
-    + '<p class="pickup">'+t.pickup+'</p>'
-    + '<a class="tour-link" target="_blank" rel="noopener" href="'+t.url+'">打開訂購的行程頁 ↗</a>'
-    + '<div class="tour-rows">'
-    + '<div class="tour-row"><span class="k">早餐</span><span class="v">'+t.breakfast+'</span></div>'
-    + '<div class="tour-row"><span class="k">包含</span><span class="v">'+esc(t.included)+'</span></div>'
-    + '<div class="tour-row no"><span class="k">不包含</span><span class="v">'+t.excluded+'</span></div>'
-    + '<div class="tour-row"><span class="k">回程</span><span class="v">'+esc(t.back)+'</span></div>'
-    + '</div></div></section>';
 }
 
 function todayIndex(){
@@ -846,7 +866,7 @@ function nextStopIndex(day){
   for (var i=0;i<day.items.length;i++){
     var it = day.items[i];
     if (it.leg || it.kind === 'opt') continue;
-    var m = /^(\d{1,2}):(\d{2})$/.exec(it.t);
+    var m = /^(\d{1,2}):(\d{2})$/.exec(itinItem(it, day.id, i).t);
     if (m && (parseInt(m[1],10)*60 + parseInt(m[2],10)) > mins) return i;
   }
   return -1;
@@ -894,12 +914,11 @@ function renderDay(i){
     }
   }
   day.items.forEach(function(it, idx){
-    if (!it.leg) flushActual(timeMins(it.t));
-    h += it.leg ? legHTML(it) : stopHTML(it, idx === nextIdx, day.id, idx);
+    if (!it.leg) flushActual(timeMins(itinItem(it, day.id, idx).t));
+    h += it.leg ? legHTML(it, day.id, idx) : stopHTML(it, idx === nextIdx, day.id, idx);
   });
   flushActual(null);
   h += '</div>';
-  h += tourNoteHTML(day);
   h += '<section class="day-sec"><h2>實際去了哪裡<span class="hint">填了會變成綠色方塊出現在上面行程裡</span></h2>'
      + '<form class="exp-form" id="actualForm">'
      + '<label>實際去的地方<input id="aPlace" required placeholder="例如：Lock Tien 吃福建麵"></label>'
@@ -909,10 +928,8 @@ function renderDay(i){
      + '<button class="exp-submit" type="submit" id="actualSubmit">加入實際行程</button>'
      + '<button class="exp-cancel" type="button" id="actualCancel">取消編輯</button>'
      + '<p class="map-note">「地圖」按鈕需要網路，會開啟 Google 地圖搜尋；不內嵌地圖，這一頁本身離線可看、不佔空間。紀錄存在這支手機。</p>'
-     + '</form>'
-     + '<h2 style="margin-top:18px">今天備註<span class="saved-hint" id="noteSaved"></span></h2>'
-     + '<textarea class="day-note" id="dayNote" placeholder="其他想記的：按摩多少錢、明天要注意什麼…">'
-     + esc(store.notes[day.id] || '') + '</textarea></section>';
+     + '</form></section>'
+     + journalHTML(day);
   if (day.pack){
     h += '<section class="day-sec"><h2>今天帶什麼<span class="hint">勾選會存在這支手機</span></h2><div class="pack-list">';
     day.pack.forEach(function(item){
@@ -936,7 +953,7 @@ function renderDay(i){
          : '<button id="nextBtn" class="primary">看費用總覽 →</button>')
      + '</div>';
   main.innerHTML = h;
-  bindDayNav(); bindCopy(); bindVisited(); bindActual(day); bindExpenseUI(day.date); syncTabs();
+  bindDayNav(); bindCopy(); bindVisited(); bindActual(day); bindExpenseUI(day.date); bindJournal(day); bindItinEdit(day); syncTabs();
   main.querySelectorAll('.pack-check-day').forEach(function(c){
     c.onchange = function(){
       if (c.checked) store.pack[c.getAttribute('data-pack')] = 1;
@@ -944,13 +961,155 @@ function renderDay(i){
       saveStore();
     };
   });
-  var note = document.getElementById('dayNote');
-  if (note) note.oninput = function(){
-    store.notes[day.id] = note.value; saveStore();
-    document.getElementById('noteSaved').textContent = '已存 ✓';
-  };
 }
 
+var MOODS = ['😊 開心','😌 放鬆','🤩 興奮','😋 好吃','🥵 好熱','😴 好累','🤔 還好','😢 小難過'];
+function journalHTML(day){
+  var list = store.journal[day.id] || [];
+  var h = '<section class="day-sec"><h2>心情雜記<span class="hint">送出後變成卡片，存在這支手機</span></h2>';
+  if (store.notes[day.id]) {
+    h += '<div class="journal-card"><div class="j-head"><span>先前的備註</span></div><p>'+esc(store.notes[day.id])+'</p></div>';
+  }
+  list.forEach(function(j){
+    h += '<div class="journal-card"><div class="j-head"><span><span class="j-mood">'+esc(j.mood || '')+'</span> '+esc(j.time || '')+'</span>'
+       + '<button class="j-del" data-journal-del="'+j.id+'">刪除</button></div>'
+       + (j.text ? '<p>'+esc(j.text)+'</p>' : '')
+       + (j.mediaId ? '<div data-journal-media="'+j.mediaId+'" data-media-type="'+esc(j.mediaType || '')+'"></div>' : '')
+       + '</div>';
+  });
+  h += '<form class="exp-form" id="journalForm" style="margin-top:12px">'
+     + '<div class="mood-row" id="moodRow">' + MOODS.map(function(m){
+         return '<button type="button" data-mood="'+esc(m)+'" aria-pressed="false">'+esc(m)+'</button>';
+       }).join('') + '</div>'
+     + '<label>想記什麼<textarea id="jText" rows="3" placeholder="例如：夕陽超美、按摩 300 泰銖很值得…" style="font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;width:100%"></textarea></label>'
+     + '<label>照片或影片（可不選）<input id="jFile" type="file" accept="image/*,video/*"></label>'
+     + '<p class="map-note" id="jHint"></p>'
+     + '<button class="exp-submit" type="submit">送出雜記</button></form></section>';
+  return h;
+}
+function idbOpen(){
+  return new Promise(function(resolve, reject){
+    if (!window.indexedDB) { reject(new Error('no idb')); return; }
+    var req = indexedDB.open('phuket-journal-media', 1);
+    req.onupgradeneeded = function(){ req.result.createObjectStore('media'); };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+  });
+}
+function idbPut(key, blob){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction('media', 'readwrite');
+      tx.objectStore('media').put(blob, key);
+      tx.oncomplete = resolve; tx.onerror = function(){ reject(tx.error); };
+    });
+  });
+}
+function idbGet(key){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var rq = db.transaction('media').objectStore('media').get(key);
+      rq.onsuccess = function(){ resolve(rq.result || null); };
+      rq.onerror = function(){ reject(rq.error); };
+    });
+  });
+}
+function idbDel(key){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve){
+      var tx = db.transaction('media', 'readwrite');
+      tx.objectStore('media').delete(key);
+      tx.oncomplete = resolve; tx.onerror = resolve;
+    });
+  }).catch(function(){});
+}
+function bindJournal(day){
+  var mood = '';
+  main.querySelectorAll('[data-mood]').forEach(function(b){
+    b.onclick = function(){
+      mood = (mood === b.getAttribute('data-mood')) ? '' : b.getAttribute('data-mood');
+      main.querySelectorAll('[data-mood]').forEach(function(x){
+        x.setAttribute('aria-pressed', x.getAttribute('data-mood') === mood ? 'true' : 'false');
+      });
+    };
+  });
+  main.querySelectorAll('[data-journal-media]').forEach(function(box){
+    idbGet(box.getAttribute('data-journal-media')).then(function(blob){
+      if (!blob) { box.innerHTML = '<p class="map-note">照片／影片讀不到（可能已被瀏覽器清除）</p>'; return; }
+      var url = URL.createObjectURL(blob);
+      box.innerHTML = (box.getAttribute('data-media-type') || '').indexOf('video') === 0
+        ? '<video src="'+url+'" controls playsinline></video>'
+        : '<img src="'+url+'" alt="雜記照片">';
+    }).catch(function(){ box.innerHTML = '<p class="map-note">此瀏覽器不支援照片儲存</p>'; });
+  });
+  main.querySelectorAll('[data-journal-del]').forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-journal-del');
+      var entry = (store.journal[day.id] || []).filter(function(j){ return j.id === id; })[0];
+      if (!confirm('刪除這一則雜記？')) return;
+      store.journal[day.id] = (store.journal[day.id] || []).filter(function(j){ return j.id !== id; });
+      saveStore();
+      if (entry && entry.mediaId) idbDel(entry.mediaId);
+      renderDay(current);
+    };
+  });
+  var form = document.getElementById('journalForm');
+  if (!form) return;
+  form.onsubmit = function(ev){
+    ev.preventDefault();
+    var text = document.getElementById('jText').value.trim();
+    var file = document.getElementById('jFile').files[0];
+    if (!text && !file && !mood) return;
+    var now = new Date();
+    var entry = { id:'j' + Date.now(), mood:mood, text:text,
+      time: day.date + ' ' + ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2) };
+    function finish(){
+      if (!store.journal[day.id]) store.journal[day.id] = [];
+      store.journal[day.id].push(entry);
+      saveStore(); renderDay(current);
+    }
+    if (file) {
+      entry.mediaId = 'm' + Date.now();
+      entry.mediaType = file.type || '';
+      idbPut(entry.mediaId, file).then(finish).catch(function(){
+        delete entry.mediaId; delete entry.mediaType;
+        alert('這個瀏覽器存不了照片／影片，已只存文字。');
+        finish();
+      });
+    } else finish();
+  };
+}
+function bindItinEdit(day){
+  main.querySelectorAll('[data-itin-restore]').forEach(function(b){
+    b.onclick = function(){
+      delete store.itinEdits[b.getAttribute('data-itin-restore')];
+      saveStore(); renderDay(current);
+    };
+  });
+  main.querySelectorAll('[data-itin-edit]').forEach(function(b){
+    b.onclick = function(){
+      var key = b.getAttribute('data-itin-edit');
+      var idx = parseInt(key.split('_')[1], 10);
+      var cur = itinItem(day.items[idx], day.id, idx);
+      var ed = {};
+      if (cur.leg) {
+        var title = prompt('交通標題', cur.title || '');
+        if (title === null) return;
+        ed.title = title.trim();
+      } else {
+        var t = prompt('時間（例如 08:20）', cur.t || '');
+        if (t === null) return;
+        var title2 = prompt('標題', cur.title || '');
+        if (title2 === null) return;
+        var desc = prompt('說明（可留空）', cur.desc || '');
+        if (desc === null) return;
+        ed = { t:t.trim(), title:title2.trim(), desc:desc.trim() };
+      }
+      store.itinEdits[key] = ed;
+      saveStore(); renderDay(current);
+    };
+  });
+}
 function bindActual(day){
   function list(){ if (!store.actual[day.id]) store.actual[day.id] = []; return store.actual[day.id]; }
   main.querySelectorAll('[data-actual-del]').forEach(function(b){
@@ -1012,7 +1171,6 @@ function bindVisited(){
   });
 }
 
-var editingCustomItem = null;
 function renderPack(){
   current = -2;
   var total = 0;
@@ -1028,28 +1186,26 @@ function renderPack(){
     h += '</div></section>';
   });
   h += '<section class="cost-sec"><h2>個人用品（自訂）</h2><div class="pack-list">';
-  if (!store.packCustom.length) h += '<p class="pack-empty">還沒有自訂用品，在下面輸入新增。</p>';
+  if (!store.packCustom.length) h += '<p style="color:var(--muted);padding:10px 0">還沒有自訂用品，在下面輸入新增。</p>';
   store.packCustom.forEach(function(item){
-    h += '<div class="pack-item"><input type="checkbox" class="pack-check" aria-label="'+esc(item)+'" data-pack="custom:'+esc(item)+'"'+(store.pack['custom:'+item]?' checked':'')+'>'
-       + '<span class="grow">'+esc(item)+'</span>'
-       + '<button type="button" class="pack-mini" data-pack-edit="'+esc(item)+'">編輯</button>'
-       + '<button type="button" class="pack-mini del" data-pack-del="'+esc(item)+'">刪除</button></div>';
+    h += '<div class="pack-item"><input type="checkbox" class="pack-check" data-pack="custom:'+esc(item)+'"'+(store.pack['custom:'+item]?' checked':'')+'><span style="flex:1">'+esc(item)+'</span>'
+       + '<button type="button" class="pack-edit" data-item="'+esc(item)+'" style="border:none;background:none;color:var(--teal);font-size:14px;cursor:pointer">編輯</button>'
+       + '<button type="button" class="pack-del" data-item="'+esc(item)+'" style="border:none;background:none;color:var(--muted);font-size:14px;cursor:pointer">刪除</button></div>';
   });
-  h += '</div><form class="pack-add" id="packAddForm">'
-     + '<input id="packAddInput" placeholder="新增個人用品，例如：隱形眼鏡藥水" value="'+(editingCustomItem ? esc(editingCustomItem) : '')+'">'
-     + '<button type="submit" id="packAddBtn">'+(editingCustomItem ? '存好修改' : '新增')+'</button></form>'
-     + (editingCustomItem ? '<button type="button" class="pack-mini" id="packEditCancel" style="margin-top:8px">取消編輯</button>' : '')
-     + '<p class="pack-msg" id="packMsg"></p></section>';
+  h += '</div><form id="packAddForm" style="display:flex;gap:8px;margin-top:10px">'
+     + '<input id="packAddInput" placeholder="新增個人用品，例如：隱形眼鏡藥水" style="flex:1;padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;font-size:16px;background:var(--card);color:inherit">'
+     + '<button type="submit" style="padding:11px 18px;border:none;border-radius:12px;background:var(--teal);color:#fff;font-size:16px;cursor:pointer">新增</button></form></section>';
   h += AMENITIES_HTML;
   h += '<div class="day-nav"><button id="clearPackBtn">清除全部勾選</button><button id="nextBtn" class="primary">看 12/20 行程 →</button></div>'
      + '<footer>住宿盥洗用品依官網／訂房頁列示・離線可看</footer>';
   main.innerHTML = h;
+  var checks = main.querySelectorAll('.pack-check');
   var progress = document.getElementById('packProgress');
   function updProgress(){
     var done = main.querySelectorAll('.pack-check:checked').length;
-    progress.textContent = '已勾 '+done+' / '+total+(total && done===total ? '・全部帶齊了 ✓' : '');
+    progress.textContent = '已勾 '+done+' / '+total+(done===total?'・全部帶齊了 ✓':'');
   }
-  main.querySelectorAll('.pack-check').forEach(function(c){
+  checks.forEach(function(c){
     c.onchange = function(){
       if (c.checked) store.pack[c.getAttribute('data-pack')] = 1;
       else delete store.pack[c.getAttribute('data-pack')];
@@ -1057,66 +1213,36 @@ function renderPack(){
     };
   });
   updProgress();
-  var clearBtn = document.getElementById('clearPackBtn');
-  clearBtn.onclick = function(){
-    if (clearBtn.getAttribute('data-confirm') !== '1') {
-      clearBtn.setAttribute('data-confirm', '1');
-      clearBtn.textContent = '確定清除？記帳和已去標記不刪';
-      setTimeout(function(){
-        if (document.body.contains(clearBtn)) {
-          clearBtn.removeAttribute('data-confirm');
-          clearBtn.textContent = '清除全部勾選';
-        }
-      }, 4000);
-      return;
-    }
+  document.getElementById('clearPackBtn').onclick = function(){
+    if (!confirm('清除清單全部勾選？記帳和已去標記不會被刪。')) return;
     store.pack = {}; saveStore(); renderPack();
   };
   document.getElementById('packAddForm').onsubmit = function(ev){
     ev.preventDefault();
-    var input = document.getElementById('packAddInput');
-    var v = input.value.trim();
-    var msg = document.getElementById('packMsg');
-    if (!v) { msg.textContent = '先輸入用品名稱。'; return; }
-    if (store.packCustom.indexOf(v) >= 0 && v !== editingCustomItem) {
-      msg.textContent = '這一項已經在清單裡了。'; return;
-    }
-    if (editingCustomItem) {
-      var old = editingCustomItem;
-      store.packCustom = store.packCustom.map(function(x){ return x === old ? v : x; });
-      if (store.pack['custom:'+old]) { store.pack['custom:'+v] = 1; delete store.pack['custom:'+old]; }
-      editingCustomItem = null;
-    } else {
-      store.packCustom.push(v);
-    }
-    saveStore(); renderPack();
+    var v = document.getElementById('packAddInput').value.trim();
+    if (!v) return;
+    if (store.packCustom.indexOf(v) >= 0) { alert('這一項已經在清單裡了'); return; }
+    store.packCustom.push(v); saveStore(); renderPack();
   };
-  var cancelBtn = document.getElementById('packEditCancel');
-  if (cancelBtn) cancelBtn.onclick = function(){ editingCustomItem = null; renderPack(); };
-  main.querySelectorAll('[data-pack-del]').forEach(function(b){
+  main.querySelectorAll('.pack-del').forEach(function(b){
     b.onclick = function(){
-      var item = b.getAttribute('data-pack-del');
-      if (b.getAttribute('data-confirm') !== '1') {
-        b.setAttribute('data-confirm', '1');
-        b.textContent = '確定刪除？';
-        setTimeout(function(){
-          if (document.body.contains(b)) { b.removeAttribute('data-confirm'); b.textContent = '刪除'; }
-        }, 4000);
-        return;
-      }
+      var item = b.getAttribute('data-item');
+      if (!confirm('刪除自訂用品「'+item+'」？')) return;
       store.packCustom = store.packCustom.filter(function(x){ return x !== item; });
       delete store.pack['custom:'+item];
-      if (editingCustomItem === item) editingCustomItem = null;
       saveStore(); renderPack();
     };
   });
-  main.querySelectorAll('[data-pack-edit]').forEach(function(b){
+  main.querySelectorAll('.pack-edit').forEach(function(b){
     b.onclick = function(){
-      editingCustomItem = b.getAttribute('data-pack-edit');
-      renderPack();
-      var input = document.getElementById('packAddInput');
-      input.focus(); input.select();
-      input.scrollIntoView({behavior:'smooth', block:'center'});
+      var item = b.getAttribute('data-item');
+      var v = prompt('修改用品名稱', item);
+      if (v === null) return;
+      v = v.trim(); if (!v || v === item) return;
+      if (store.packCustom.indexOf(v) >= 0) { alert('這一項已經在清單裡了'); return; }
+      store.packCustom = store.packCustom.map(function(x){ return x === item ? v : x; });
+      if (store.pack['custom:'+item]) { store.pack['custom:'+v] = 1; delete store.pack['custom:'+item]; }
+      saveStore(); renderPack();
     };
   });
   document.getElementById('nextBtn').onclick = function(){ go(0); };
@@ -1133,10 +1259,14 @@ function expenseRowHTML(e, showDay){
   if (e.chargeDate) bits.push((e.status === 'scheduled' ? '扣款日 ' : '付尾款／扣款 ') + chargeText(e));
   if (bal > 0 && paidAmt > 0) bits.push('已付訂金 ' + fmt(paidAmt) + '・尚欠 ' + fmt(bal));
   else if (bal > 0) bits.push('尚欠 ' + fmt(bal));
+  if (e.payer) bits.push(e.payer + ' 付款' + (e.splitWith && e.splitWith.length ? '・分攤：' + e.splitWith.join('、') : ''));
+  var conv = (e.converted !== undefined && e.converted !== null)
+    ? Number(e.converted) : convertAmt(Number(e.amt) || 0, e.cur, e.rate);
   return '<div class="exp-row'+(e.spont ? ' spont' : '')+'"><div class="name">'+esc(e.item)
     + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
     + '<small>'+esc(bits.join('・'))+'</small></div>'
-    + '<div><div class="amt '+(bal > 0 ? 'unpaid' : 'paid')+'">'+curLabel(e.cur)+fmt(e.amt)+'</div>'
+    + '<div><div class="amt '+(bal > 0 ? 'unpaid' : 'paid')+'">'+curLabel(e.cur)+fmt(e.amt)
+    + '<span class="conv-amt">≈ '+curLabel(otherCur(e.cur))+fmt(conv)+'</span></div>'
     + '<div class="exp-actions">'
     + (bal > 0 ? '<button data-payoff="'+e.id+'">付清</button>' : '')
     + '<button data-edit="'+e.id+'">編輯</button><button class="del" data-del="'+e.id+'">刪除</button>'
@@ -1149,6 +1279,10 @@ function expenseFormHTML(fixedDay){
     return '<option value="'+k+'">'+STATUS_LABEL[k]+'</option>';
   }).join('');
   var dayOpts = EXP_DAYS.map(function(d){ return '<option value="'+d+'">'+d+'</option>'; }).join('');
+  var payerOpts = store.members.map(function(m){ return '<option value="'+esc(m)+'">'+esc(m)+'</option>'; }).join('');
+  var splitChecks = store.members.map(function(m){
+    return '<label><input type="checkbox" class="fSplit" value="'+esc(m)+'"'+(m === '我' ? ' checked' : '')+'>'+esc(m)+'</label>';
+  }).join('');
   return '<h2 id="expFormTitle">新增一筆</h2><form class="exp-form" id="expForm">'
     + (fixedDay
         ? '<div class="fixed-day">日期固定：'+fixedDay+'（這一天），不用自己選</div>'
@@ -1156,6 +1290,11 @@ function expenseFormHTML(fixedDay){
     + '<label>項目<input id="fItem" required placeholder="例如：晚餐、按摩、Grab、訂房"></label>'
     + '<div class="exp-grid"><label>總金額<input id="fAmt" type="number" min="0" step="any" required placeholder="0"></label>'
     + '<label>幣別<select id="fCur"><option value="THB">THB 泰銖</option><option value="NTD">NT$ 台幣</option></select></label></div>'
+    + '<div class="exp-grid"><label>匯率（1 THB = NT$）<input id="fRate" type="number" min="0" step="any" value="'+store.rate+'"></label>'
+    + '<label>換算金額（另一幣別，可手動改）<input id="fConverted" type="number" min="0" step="any" placeholder="自動換算"></label></div>'
+    + '<div class="exp-grid"><label>誰付款<select id="fPayer">'+payerOpts+'</select></label>'
+    + '<label>新增成員<div class="member-add"><input id="fNewMember" placeholder="名字"><button type="button" id="fAddMember">加入</button></div></label></div>'
+    + '<label>幫誰付／分攤給誰（勾選多人均分）<span class="split-checks" id="fSplitWrap">'+splitChecks+'</span></label>'
     + '<div class="exp-grid"><label>分類<select id="fCat">'+catOpts+'</select></label>'
     + '<label>狀態<select id="fStatus">'+statusOpts+'</select></label></div>'
     + '<div class="exp-grid"><label>已付訂金／已付金額（沒有填 0）<input id="fDeposit" type="number" min="0" step="any" value="0"></label>'
@@ -1207,6 +1346,37 @@ function bindExpenseUI(fixedDay){
     document.getElementById(id).oninput = updateHint;
     document.getElementById(id).onchange = updateHint;
   });
+  function syncConverted(){
+    var amt = parseFloat(document.getElementById('fAmt').value) || 0;
+    var rate = parseFloat(document.getElementById('fRate').value) || store.rate;
+    document.getElementById('fConverted').value = amt ? Math.round(convertAmt(amt, document.getElementById('fCur').value, rate) * 100) / 100 : '';
+  }
+  document.getElementById('fAmt').addEventListener('input', syncConverted);
+  document.getElementById('fCur').addEventListener('change', syncConverted);
+  document.getElementById('fRate').addEventListener('input', function(){
+    var v = parseFloat(this.value);
+    if (v > 0) { store.rate = v; saveStore(); }
+    syncConverted();
+  });
+  document.getElementById('fConverted').addEventListener('input', function(){
+    var conv = parseFloat(this.value) || 0;
+    var rate = parseFloat(document.getElementById('fRate').value) || store.rate;
+    var cur = document.getElementById('fCur').value;
+    document.getElementById('fAmt').value = conv ? Math.round(convertAmt(conv, otherCur(cur), rate) * 100) / 100 : '';
+    updateHint();
+  });
+  document.getElementById('fAddMember').onclick = function(){
+    var name = document.getElementById('fNewMember').value.trim();
+    if (!name) return;
+    if (store.members.indexOf(name) >= 0) { alert('這位成員已經在名單裡了'); return; }
+    store.members.push(name); saveStore();
+    var opt = document.createElement('option'); opt.value = name; opt.textContent = name;
+    document.getElementById('fPayer').appendChild(opt);
+    var lab = document.createElement('label');
+    lab.innerHTML = '<input type="checkbox" class="fSplit" value="'+esc(name)+'" checked>' + esc(name);
+    document.getElementById('fSplitWrap').appendChild(lab);
+    document.getElementById('fNewMember').value = '';
+  };
   main.querySelectorAll('[data-payoff]').forEach(function(b){
     b.onclick = function(){
       var e = store.expenses.filter(function(x){ return x.id === b.getAttribute('data-payoff'); })[0];
@@ -1233,6 +1403,14 @@ function bindExpenseUI(fixedDay){
       document.getElementById('fDeposit').value = e.deposit || 0;
       document.getElementById('fCharge').value = e.chargeDate || '';
       document.getElementById('fSpont').checked = !!e.spont;
+      document.getElementById('fRate').value = Number(e.rate) > 0 ? e.rate : store.rate;
+      document.getElementById('fConverted').value = (e.converted !== undefined && e.converted !== null)
+        ? e.converted : Math.round(convertAmt(Number(e.amt) || 0, e.cur, e.rate) * 100) / 100;
+      if (e.payer && store.members.indexOf(e.payer) < 0) store.members.push(e.payer);
+      document.getElementById('fPayer').value = e.payer || store.members[0];
+      main.querySelectorAll('.fSplit').forEach(function(c){
+        c.checked = !!(e.splitWith && e.splitWith.indexOf(c.value) >= 0);
+      });
       var fDay = document.getElementById('fDay');
       if (fDay) fDay.value = e.day;
       document.getElementById('expFormTitle').textContent =
@@ -1256,8 +1434,13 @@ function bindExpenseUI(fixedDay){
       deposit: parseFloat(document.getElementById('fDeposit').value) || 0,
       chargeDate: document.getElementById('fCharge').value,
       spont: document.getElementById('fSpont').checked,
+      rate: parseFloat(document.getElementById('fRate').value) || store.rate,
+      converted: parseFloat(document.getElementById('fConverted').value) || 0,
+      payer: document.getElementById('fPayer').value,
+      splitWith: Array.prototype.map.call(main.querySelectorAll('.fSplit:checked'), function(c){ return c.value; }),
       day: fDay ? fDay.value : fixedDay
     };
+    if (!data.converted) data.converted = Math.round(convertAmt(data.amt, data.cur, data.rate) * 100) / 100;
     if (!data.item) return;
     if (data.status === 'paid') data.deposit = data.amt;
     if (data.deposit >= data.amt && data.amt > 0) { data.deposit = data.amt; data.status = 'paid'; }
@@ -1270,6 +1453,8 @@ function bindExpenseUI(fixedDay){
           e.item = data.item; e.amt = data.amt; e.cur = data.cur; e.cat = data.cat;
           e.status = data.status; e.deposit = data.deposit;
           e.chargeDate = data.chargeDate; e.day = data.day; e.spont = data.spont;
+          e.rate = data.rate; e.converted = data.converted;
+          e.payer = data.payer; e.splitWith = data.splitWith;
         }
       });
       editingId = null;
@@ -1292,6 +1477,19 @@ function renderExpenses(){
      + '</div>'
      + '<div class="rate-row"><span>匯率估算 1 THB = NT$</span><input id="rateInput" type="number" step="0.01" min="0" value="'+store.rate+'">'
      + '<span>全部換算約 <b>NT$'+fmt(t.NTD.total + t.THB.total * store.rate)+'</b>（僅估算）</span></div></section>';
+
+  var settle = computeSettlement(store.expenses, store.rate);
+  h += '<section class="cost-sec"><h2>分帳結算<span class="hint">全部換算成 NT$，最少轉帳筆數</span></h2>';
+  if (!settle.used) {
+    h += '<div class="exp-empty">還沒有分帳資料。新增記帳時選「誰付款」並勾選分攤成員，這裡就會自動算誰要付給誰。</div>';
+  } else if (!settle.transfers.length) {
+    h += '<div class="exp-empty">目前不用互相轉帳，帳已經平了。</div>';
+  } else {
+    h += '<div class="cost-list">' + settle.transfers.map(function(tr){
+      return '<div class="settle-row"><span>'+esc(tr.from)+' 要付給 '+esc(tr.to)+'</span><b>NT$'+fmt(tr.amt)+'</b></div>';
+    }).join('') + '</div>';
+  }
+  h += '</section>';
 
   /* balance-due list, soonest charge date first */
   var due = store.expenses.filter(function(e){ return expBalance(e) > 0; }).sort(function(a, b){
