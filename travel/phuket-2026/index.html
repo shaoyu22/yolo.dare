@@ -370,6 +370,24 @@
     body{background:#fff}
   }
 
+
+  /* Lightsplit-style expense stats */
+  .exp-icon{flex:0 0 42px;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px}
+  .exp-row .name{flex:1}
+  .cat-bar{margin:10px 0}
+  .cat-bar-head{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+  .cat-bar-track{height:10px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:4px}
+  .cat-bar-fill{height:100%;border-radius:99px}
+  .cost-sec h3{margin:18px 0 6px;font-size:17px}
+  .wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  @media (max-width:420px){.wallet-grid{grid-template-columns:1fr}}
+  .wallet-grid label{font-size:14px;font-weight:700;color:var(--muted);display:grid;gap:4px}
+  .wallet-grid input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+  .exp-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .exp-tools button,.exp-tools label{appearance:none;font:inherit;font-size:14.5px;font-weight:800;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--teal-soft);color:var(--teal);border:1.5px solid var(--teal)}
+  .exp-tools input[type=file]{display:none}
+  .dup-warn{background:var(--coral-soft);border:1.5px solid var(--coral);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+
   /* fx + split + journal + itinerary edit */
   .split-checks{display:flex;flex-wrap:wrap;gap:8px}
   .split-checks label{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--border);border-radius:999px;padding:8px 14px;font-size:15px;color:var(--ink);cursor:pointer}
@@ -415,6 +433,279 @@
 
 <main class="wrap" id="main"></main>
 
+<script>
+/* Phuket travel handbook — Lightsplit-style expense module (drop-in)
+   Storage: same localStorage key 'phuket-khaolak-2026-v1', same store object.
+   Migration is in-place and lossless: unknown fields on store/expenses are kept.
+   Core rule: an expense total is counted ONCE. Deposits/balances are payment
+   records attached to the expense, never separate expenses. */
+(function (global) {
+  'use strict';
+  var STORE_KEY = 'phuket-khaolak-2026-v1';
+  var CATEGORIES = [
+    { name: '交通', icon: '🚕', color: '#2f7f8f' },
+    { name: '住宿', icon: '🛏️', color: '#5b8dd9' },
+    { name: '餐飲', icon: '🍜', color: '#e9a13b' },
+    { name: '行程活動', icon: '⛵', color: '#e07856' },
+    { name: '購物', icon: '🛍️', color: '#7aa95c' },
+    { name: '按摩美容', icon: '💆', color: '#c86b98' },
+    { name: '其他', icon: '🧾', color: '#8a8f98' }
+  ];
+  var CAT_MAP = { '行程': '行程活動', '食物': '餐飲', '餐飲': '餐飲', '交通': '交通',
+    '住宿': '住宿', '購物': '購物', '按摩美容': '按摩美容', '行程活動': '行程活動', '其他': '其他' };
+  var METHODS = { cash: '現金', card: '刷卡', wise: 'Wise', transfer: '轉帳', other: '其他' };
+
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function fmt(n) {
+    n = round2(n); var neg = n < 0; n = Math.abs(n);
+    var s = Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var dec = Math.round((n - Math.floor(n)) * 100);
+    if (dec) s += '.' + (dec < 10 ? '0' : '') + dec;
+    return (neg ? '-' : '') + s;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function catOf(name) {
+    for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].name === name) return CATEGORIES[i];
+    return CATEGORIES[CATEGORIES.length - 1];
+  }
+  function normalizeCat(e) {
+    var item = String(e.item || '');
+    if (/按摩|美甲|manicure|spa/i.test(item)) return '按摩美容';
+    return CAT_MAP[e.cat] || '其他';
+  }
+  /* Locked-rate conversion: THB amounts convert at the rate stored on the
+     expense at entry time; NTD is already settlement currency. Never both. */
+  function amtNTD(e, fallbackRate) {
+    if (e.cur === 'NTD' || e.cur === 'TWD') return round2(num(e.amt));
+    var rate = num(e.rate) > 0 ? num(e.rate) : (num(fallbackRate) > 0 ? num(fallbackRate) : 0.97);
+    return round2(num(e.amt) * rate);
+  }
+  function paidAmt(e) {
+    return round2((e.payments || []).reduce(function (s, p) {
+      return s + (p.cur === e.cur ? num(p.amt) : 0);
+    }, 0));
+  }
+  function balance(e) { return round2(Math.max(0, num(e.amt) - paidAmt(e))); }
+  function isActual(e) { return !e.planned || paidAmt(e) > 0; }
+  function refreshStatus(e) {
+    var paid = paidAmt(e);
+    if (paid >= num(e.amt) && num(e.amt) > 0) { e.status = 'paid'; e.planned = false; }
+    else if (paid > 0) { e.status = 'partial'; e.planned = false; }
+    else e.status = e.planned ? 'planned' : 'unpaid';
+    return e;
+  }
+
+  /* ---- migration from the old model (amt/deposit/status), lossless ---- */
+  function migrateExpense(e, fallbackRate) {
+    var out = {};
+    Object.keys(e).forEach(function (k) { out[k] = e[k]; }); // keep unknown fields
+    out.cat = normalizeCat(e);
+    if (!num(out.rate)) out.rate = num(fallbackRate) > 0 ? num(fallbackRate) : 0.97;
+    if (!out.payer) out.payer = '我';
+    if (!Array.isArray(out.split) || !out.split.length) {
+      out.split = Array.isArray(e.splitWith) && e.splitWith.length ? e.splitWith.slice()
+        : (Array.isArray(e.paidFor) && e.paidFor.length ? e.paidFor.slice() : [out.payer]);
+    }
+    if (!Array.isArray(out.payments)) {
+      out.payments = [];
+      var dep = num(e.deposit);
+      if (e.status === 'paid' && dep <= 0) dep = num(e.amt);
+      if (dep > 0) out.payments.push({ amt: Math.min(dep, num(e.amt)), cur: e.cur,
+        method: e.method || 'other', date: e.chargeDate || '', note: '舊版已付金額遷移' });
+    }
+    /* Prefilled bookings that were never paid stay planned and out of actuals. */
+    out.planned = !!e.planned || (paidAmt(out) === 0 &&
+      (e.status === 'unpaid' || e.status === 'unknown' || e.status === 'scheduled'));
+    delete out.deposit;
+    return refreshStatus(out);
+  }
+  function migrateStore(store) {
+    store = store || {};
+    if (!num(store.rate)) store.rate = 0.97;
+    if (!Array.isArray(store.expenses)) store.expenses = [];
+    if (store.expVer !== 3) {
+      store.expenses = store.expenses.map(function (e) { return migrateExpense(e, store.rate); });
+      store.expVer = 3;
+    }
+    if (!store.cashWallet) store.cashWallet = { exchangedTWD: 0, receivedTHB: 0 };
+    if (!Array.isArray(store.members) || !store.members.length) store.members = ['我'];
+    return store;
+  }
+  function loadStore() {
+    var store = { expenses: [], rate: 0.97 };
+    try { store = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || store; } catch (e) {}
+    return migrateStore(store);
+  }
+  function saveStore(store) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+
+  /* ---- duplicate detection: same day + amount + similar name ---- */
+  function similarName(a, b) {
+    function tokens(s) {
+      return String(s || '').toLowerCase().split(/[\s・／/()（）-]+/)
+        .filter(function (t) { return t.length >= 2; });
+    }
+    var ta = tokens(a), tb = tokens(b);
+    if (!ta.length || !tb.length) return false;
+    var shared = ta.filter(function (t) { return tb.indexOf(t) >= 0; }).length;
+    return shared >= Math.min(ta.length, tb.length) - 1 && shared > 0;
+  }
+  function findDuplicates(expenses, candidate) {
+    return expenses.filter(function (e) {
+      return e.id !== candidate.id && e.day === candidate.day && e.cur === candidate.cur &&
+        Math.abs(num(e.amt) - num(candidate.amt)) < 0.01 && similarName(e.item, candidate.item);
+    });
+  }
+
+  /* ---- stats: actual expenses only, each total counted once, in NT$ ---- */
+  function stats(store) {
+    var actual = store.expenses.filter(isActual);
+    var planned = store.expenses.filter(function (e) { return !isActual(e); });
+    var total = round2(actual.reduce(function (s, e) { return s + amtNTD(e, store.rate); }, 0));
+    var byCat = CATEGORIES.map(function (c) {
+      var sum = round2(actual.filter(function (e) { return e.cat === c.name; })
+        .reduce(function (s, e) { return s + amtNTD(e, store.rate); }, 0));
+      return { name: c.name, icon: c.icon, color: c.color, totalNTD: sum,
+        pct: total > 0 ? round2(sum / total * 100) : 0 };
+    }).filter(function (c) { return c.totalNTD > 0; })
+      .sort(function (a, b) { return b.totalNTD - a.totalNTD; });
+    var byDay = {};
+    actual.forEach(function (e) { byDay[e.day] = round2((byDay[e.day] || 0) + amtNTD(e, store.rate)); });
+    var byMethod = {};
+    actual.forEach(function (e) {
+      (e.payments || []).forEach(function (p) {
+        var v = p.cur === 'THB' ? num(p.amt) * (num(e.rate) || store.rate) : num(p.amt);
+        byMethod[p.method || 'other'] = round2((byMethod[p.method || 'other'] || 0) + v);
+      });
+    });
+    var owe = actual.filter(function (e) { return balance(e) > 0; })
+      .map(function (e) { return { id: e.id, item: e.item, balance: balance(e), cur: e.cur }; });
+    return { totalNTD: total, byCat: byCat, byDay: byDay, byMethod: byMethod,
+      plannedNTD: round2(planned.reduce(function (s, e) { return s + amtNTD(e, store.rate); }, 0)),
+      owe: owe, count: actual.length };
+  }
+
+  /* ---- cash wallet: exchanged TWD -> THB received -> cash spent ---- */
+  function cashWallet(store) {
+    var w = store.cashWallet || { exchangedTWD: 0, receivedTHB: 0 };
+    var cashSpentTHB = 0, cardNTD = 0, wiseNTD = 0;
+    store.expenses.filter(isActual).forEach(function (e) {
+      (e.payments || []).forEach(function (p) {
+        if (p.method === 'cash' && p.cur === 'THB') cashSpentTHB += num(p.amt);
+        if (p.method === 'card') cardNTD += p.cur === 'THB' ? num(p.amt) * (num(e.rate) || store.rate) : num(p.amt);
+        if (p.method === 'wise') wiseNTD += p.cur === 'THB' ? num(p.amt) * (num(e.rate) || store.rate) : num(p.amt);
+      });
+    });
+    return { exchangedTWD: num(w.exchangedTWD), receivedTHB: num(w.receivedTHB),
+      cashSpentTHB: round2(cashSpentTHB),
+      remainingTHB: round2(num(w.receivedTHB) - cashSpentTHB),
+      cardNTD: round2(cardNTD), wiseNTD: round2(wiseNTD) };
+  }
+
+  /* ---- bill splitting: net balances + minimum-transfer settle-up ---- */
+  function settleUp(store) {
+    var net = {};
+    store.expenses.filter(isActual).forEach(function (e) {
+      var total = amtNTD(e, store.rate);
+      var members = (e.split && e.split.length) ? e.split : [e.payer || '我'];
+      var share = total / members.length;
+      net[e.payer || '我'] = (net[e.payer || '我'] || 0) + total;
+      members.forEach(function (m) { net[m] = (net[m] || 0) - share; });
+    });
+    Object.keys(net).forEach(function (k) { net[k] = round2(net[k]); });
+    var debtors = [], creditors = [];
+    Object.keys(net).forEach(function (k) {
+      if (net[k] < -0.01) debtors.push({ name: k, amt: -net[k] });
+      if (net[k] > 0.01) creditors.push({ name: k, amt: net[k] });
+    });
+    debtors.sort(function (a, b) { return b.amt - a.amt; });
+    creditors.sort(function (a, b) { return b.amt - a.amt; });
+    var transfers = [], i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      var pay = round2(Math.min(debtors[i].amt, creditors[j].amt));
+      if (pay > 0) transfers.push({ from: debtors[i].name, to: creditors[j].name, amtNTD: pay });
+      debtors[i].amt = round2(debtors[i].amt - pay);
+      creditors[j].amt = round2(creditors[j].amt - pay);
+      if (debtors[i].amt <= 0.01) i++;
+      if (creditors[j].amt <= 0.01) j++;
+    }
+    return { net: net, transfers: transfers };
+  }
+
+  /* ---- rendering (Lightsplit-style: grouped by date, category icons) ---- */
+  function expenseRowHTML(e, store) {
+    var c = catOf(e.cat), bal = balance(e);
+    var orig = e.cur === 'THB' ? 'THB ' + fmt(e.amt) + ' · ' : '';
+    var bits = [c.name, e.payer ? e.payer + ' 付' : '',
+      e.planned && !isActual(e) ? '待付（未計入總計）' : (bal > 0 ? '尚欠 ' + (e.cur === 'THB' ? 'THB ' : 'NT$') + fmt(bal) : '已付清'),
+      e.note || ''].filter(Boolean).join('・');
+    return '<div class="exp-row' + (e.spont ? ' spont' : '') + '">'
+      + '<div class="exp-icon" style="background:' + c.color + '22">' + c.icon + '</div>'
+      + '<div class="name">' + esc(e.item) + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
+      + '<small>' + esc(bits) + '</small></div>'
+      + '<div class="amt">' + orig + 'NT$' + fmt(amtNTD(e, store.rate)) + '</div></div>';
+  }
+  function statsHTML(store) {
+    var s = stats(store), w = cashWallet(store), su = settleUp(store);
+    var h = '<section class="cost-sec"><h2>花費統計</h2>'
+      + '<div class="exp-total"><div class="box"><div class="n">實際總花費（結算幣別）</div>'
+      + '<div class="a">NT$' + fmt(s.totalNTD) + '</div><small>' + s.count + ' 筆'
+      + (s.plannedNTD ? '・待付 NT$' + fmt(s.plannedNTD) + ' 未計入' : '') + '</small></div></div>';
+    s.byCat.forEach(function (c) {
+      h += '<div class="cat-bar"><div class="cat-bar-head"><span>' + c.icon + ' ' + c.name + '</span>'
+        + '<span><b>NT$' + fmt(c.totalNTD) + '</b> · ' + c.pct.toFixed(1) + '%</span></div>'
+        + '<div class="cat-bar-track"><div class="cat-bar-fill" style="width:' + c.pct + '%;background:' + c.color + '"></div></div></div>';
+    });
+    h += '<h3>每日花費</h3>' + Object.keys(s.byDay).map(function (d) {
+      return '<div class="exp-row"><div class="name">' + esc(d) + '</div><div class="amt">NT$' + fmt(s.byDay[d]) + '</div></div>';
+    }).join('');
+    var methodTotal = Object.keys(s.byMethod).reduce(function(a,k){return a+s.byMethod[k];},0);
+    h += '<h3>付款方式占比</h3>' + (methodTotal > 0 ? Object.keys(s.byMethod).sort(function(a,b){return s.byMethod[b]-s.byMethod[a];}).map(function(k){
+      var pct = Math.round(s.byMethod[k]/methodTotal*1000)/10;
+      return '<div class="cat-bar"><div class="cat-bar-head"><span>' + (METHODS[k]||k) + '</span><span><b>NT$' + fmt(s.byMethod[k]) + '</b> · ' + pct.toFixed(1) + '%</span></div>'
+        + '<div class="cat-bar-track"><div class="cat-bar-fill" style="width:' + pct + '%;background:var(--teal)"></div></div></div>';
+    }).join('') : '<div class="exp-empty">還沒有付款紀錄。</div>');
+    h += '<h3>現金錢包</h3><p>換匯 NT$' + fmt(w.exchangedTWD) + ' → THB ' + fmt(w.receivedTHB)
+      + '・現金已花 THB ' + fmt(w.cashSpentTHB) + '・<b>剩 THB ' + fmt(w.remainingTHB) + '</b>'
+      + '<br>刷卡約 NT$' + fmt(w.cardNTD) + '・Wise 約 NT$' + fmt(w.wiseNTD) + '</p>';
+    h += '<h3>分帳結算</h3>' + (su.transfers.length
+      ? su.transfers.map(function (t) {
+          return '<div class="exp-row"><div class="name">' + esc(t.from) + ' → ' + esc(t.to)
+            + '</div><div class="amt">NT$' + fmt(t.amtNTD) + '</div></div>';
+        }).join('')
+      : '<div class="exp-empty">目前不用互相轉帳，帳已結清。</div>');
+    return h + '</section>';
+  }
+  function listHTML(store, dayOrder) {
+    var days = dayOrder && dayOrder.length ? dayOrder : [];
+    store.expenses.forEach(function (e) { if (days.indexOf(e.day) < 0) days.push(e.day); });
+    return days.map(function (d) {
+      var rows = store.expenses.filter(function (e) { return e.day === d; });
+      if (!rows.length) return '';
+      var sub = round2(rows.filter(isActual).reduce(function (s, e) { return s + amtNTD(e, store.rate); }, 0));
+      return '<section class="cost-sec"><h2>' + esc(d) + '<span class="hint">小計 NT$' + fmt(sub) + '</span></h2>'
+        + '<div class="cost-list">' + rows.map(function (e) { return expenseRowHTML(e, store); }).join('') + '</div></section>';
+    }).join('');
+  }
+
+  /* ---- JSON export / import (whole store, records preserved) ---- */
+  function exportJSON(store) { return JSON.stringify(store, null, 2); }
+  function importJSON(text) { return migrateStore(JSON.parse(text)); }
+
+  var api = { STORE_KEY: STORE_KEY, CATEGORIES: CATEGORIES, METHODS: METHODS,
+    migrateStore: migrateStore, migrateExpense: migrateExpense, loadStore: loadStore,
+    saveStore: saveStore, amtNTD: amtNTD, paidAmt: paidAmt, balance: balance,
+    isActual: isActual, refreshStatus: refreshStatus, findDuplicates: findDuplicates,
+    stats: stats, cashWallet: cashWallet, settleUp: settleUp,
+    expenseRowHTML: expenseRowHTML, statsHTML: statsHTML, listHTML: listHTML,
+    exportJSON: exportJSON, importJSON: importJSON, fmt: fmt };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.ExpenseModule = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>
 /* ---------- icons (inline SVG, no network) ---------- */
 var ICONS = {
@@ -630,8 +921,8 @@ var AMENITIES_HTML =
 /* ---------- editable state (saved on this phone) ---------- */
 var STORE_KEY = 'phuket-khaolak-2026-v1';
 var EXP_DAYS = ['出發前','12/20','12/21','12/22','12/23','12/24','12/25','12/26'];
-var EXP_CATS = ['交通','住宿','行程','食物','購物','其他'];
-var STATUS_LABEL = {paid:'已付清', deposit:'已付訂金', unpaid:'未付', scheduled:'將扣款', unknown:'待確認是否扣款'};
+var EXP_CATS = ExpenseModule.CATEGORIES.map(function(c){ return c.name; });
+var STATUS_LABEL = {paid:'已付清', partial:'已付訂金／部分付款', deposit:'已付訂金', unpaid:'未付（計入總計）', planned:'待付預計（未計入總計）', scheduled:'將扣款', unknown:'待確認是否扣款'};
 /* amt = 總金額, deposit = 已付金額（訂金）, balance = amt - deposit,
    chargeDate = 扣款日／付尾款日 (YYYY-MM-DD, 可空) */
 var DEFAULT_EXPENSES = [
@@ -682,6 +973,15 @@ if (!store.expenses) {
   store.expVer = 2;
   saveStore();
 }
+
+/* Lightsplit-style migration: deposits -> payment records, unpaid prefills -> planned.
+   Same localStorage key; unknown fields (journal/checklist/visited/itinEdits) untouched. */
+store = ExpenseModule.migrateStore(store);
+store.expenses.forEach(function(e){ if (!e.splitWith) e.splitWith = (e.split || []).slice(); });
+if (!store.cashWallet || (!store.cashWallet.exchangedTWD && !store.cashWallet.receivedTHB)) {
+  store.cashWallet = { exchangedTWD:12000, receivedTHB:12120 };
+}
+saveStore();
 function fmt(n){
   n = Math.round((Number(n) || 0) * 100) / 100;
   var neg = n < 0; n = Math.abs(n);
@@ -739,29 +1039,20 @@ function itinItem(it, dayId, idx){
   out._edited = true;
   return out;
 }
-function expBalance(e){ return Math.max(0, (Number(e.amt) || 0) - (Number(e.deposit) || 0)); }
-function expPaidAmt(e){ return Math.min(Number(e.amt) || 0, Number(e.deposit) || 0); }
+function expBalance(e){ return ExpenseModule.balance(e); }
+function expPaidAmt(e){ return ExpenseModule.paidAmt(e); }
 function chargeText(e){
   if (!e.chargeDate) return '';
   var p = e.chargeDate.split('-');
   return parseInt(p[1], 10) + '/' + parseInt(p[2], 10);
 }
-function totalsFor(list){
-  var t = {THB:{total:0,paid:0,balance:0}, NTD:{total:0,paid:0,balance:0}};
-  list.forEach(function(e){
-    t[e.cur].total += Number(e.amt) || 0;
-    t[e.cur].paid += expPaidAmt(e);
-    t[e.cur].balance += expBalance(e);
-  });
+function daySubtotalText(rows){
+  var actual = rows.filter(function(e){ return ExpenseModule.isActual(e); });
+  var planned = rows.filter(function(e){ return !ExpenseModule.isActual(e); });
+  var sum = actual.reduce(function(s,e){ return s + ExpenseModule.amtNTD(e, store.rate); }, 0);
+  var t = 'NT$' + fmt(sum);
+  if (planned.length) t += '（待付預計 ' + planned.length + ' 筆未計入）';
   return t;
-}
-function subtotalText(t){
-  var parts = [];
-  ['THB','NTD'].forEach(function(cur){
-    if (t[cur].total) parts.push(curLabel(cur) + fmt(t[cur].total) +
-      '（已付 ' + fmt(t[cur].paid) + '・尚欠 ' + fmt(t[cur].balance) + '）');
-  });
-  return parts.join(' ＋ ');
 }
 
 /* Google Maps links (online only; page itself stays offline) */
@@ -1251,33 +1542,44 @@ function renderPack(){
 
 var editingId = null;
 
+
+function catIcon(cat){
+  var c = ExpenseModule.CATEGORIES.filter(function(x){ return x.name === cat; })[0]
+       || ExpenseModule.CATEGORIES[ExpenseModule.CATEGORIES.length - 1];
+  return '<div class="exp-icon" style="background:' + c.color + '22" aria-hidden="true">' + c.icon + '</div>';
+}
 function expenseRowHTML(e, showDay){
-  var bal = expBalance(e), paidAmt = expPaidAmt(e);
+  var bal = expBalance(e), paid = expPaidAmt(e), actual = ExpenseModule.isActual(e);
   var bits = [e.cat];
   if (showDay) bits.push(e.day);
-  bits.push(STATUS_LABEL[e.status] || e.status);
-  if (e.chargeDate) bits.push((e.status === 'scheduled' ? '扣款日 ' : '付尾款／扣款 ') + chargeText(e));
-  if (bal > 0 && paidAmt > 0) bits.push('已付訂金 ' + fmt(paidAmt) + '・尚欠 ' + fmt(bal));
-  else if (bal > 0) bits.push('尚欠 ' + fmt(bal));
+  bits.push(actual ? (STATUS_LABEL[e.status] || e.status) : '待付預計（未計入總計）');
+  if (e.chargeDate) bits.push('付尾款／扣款 ' + chargeText(e));
+  if (paid > 0) bits.push('已付 ' + curLabel(e.cur) + fmt(paid));
+  if (bal > 0) bits.push('尚欠 ' + curLabel(e.cur) + fmt(bal));
+  if (paid > (Number(e.amt) || 0)) bits.push('多付 ' + curLabel(e.cur) + fmt(paid - e.amt) + '（如銀行手續費）');
   if (e.payer) bits.push(e.payer + ' 付款' + (e.splitWith && e.splitWith.length ? '・分攤：' + e.splitWith.join('、') : ''));
-  var conv = (e.converted !== undefined && e.converted !== null)
-    ? Number(e.converted) : convertAmt(Number(e.amt) || 0, e.cur, e.rate);
-  return '<div class="exp-row'+(e.spont ? ' spont' : '')+'"><div class="name">'+esc(e.item)
+  if (e.note) bits.push(e.note);
+  var amtLine = e.cur === 'THB'
+    ? 'THB ' + fmt(e.amt) + '<span class="conv-amt">NT$' + fmt(ExpenseModule.amtNTD(e, store.rate)) + '</span>'
+    : 'NT$' + fmt(e.amt);
+  return '<div class="exp-row'+(e.spont ? ' spont' : '')+'">' + catIcon(e.cat)
+    + '<div class="name">'+esc(e.item)
     + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
     + '<small>'+esc(bits.join('・'))+'</small></div>'
-    + '<div><div class="amt '+(bal > 0 ? 'unpaid' : 'paid')+'">'+curLabel(e.cur)+fmt(e.amt)
-    + '<span class="conv-amt">≈ '+curLabel(otherCur(e.cur))+fmt(conv)+'</span></div>'
+    + '<div><div class="amt '+(bal > 0 ? 'unpaid' : 'paid')+'">' + amtLine + '</div>'
     + '<div class="exp-actions">'
     + (bal > 0 ? '<button data-payoff="'+e.id+'">付清</button>' : '')
     + '<button data-edit="'+e.id+'">編輯</button><button class="del" data-del="'+e.id+'">刪除</button>'
     + '</div></div></div>';
 }
 
+function methodOpts(sel){
+  return Object.keys(ExpenseModule.METHODS).map(function(k){
+    return '<option value="'+k+'"'+(k === sel ? ' selected' : '')+'>'+ExpenseModule.METHODS[k]+'</option>';
+  }).join('');
+}
 function expenseFormHTML(fixedDay){
   var catOpts = EXP_CATS.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('');
-  var statusOpts = Object.keys(STATUS_LABEL).map(function(k){
-    return '<option value="'+k+'">'+STATUS_LABEL[k]+'</option>';
-  }).join('');
   var dayOpts = EXP_DAYS.map(function(d){ return '<option value="'+d+'">'+d+'</option>'; }).join('');
   var payerOpts = store.members.map(function(m){ return '<option value="'+esc(m)+'">'+esc(m)+'</option>'; }).join('');
   var splitChecks = store.members.map(function(m){
@@ -1288,17 +1590,21 @@ function expenseFormHTML(fixedDay){
         ? '<div class="fixed-day">日期固定：'+fixedDay+'（這一天），不用自己選</div>'
         : '<label>日期<select id="fDay">'+dayOpts+'</select></label>')
     + '<label>項目<input id="fItem" required placeholder="例如：晚餐、按摩、Grab、訂房"></label>'
-    + '<div class="exp-grid"><label>總金額<input id="fAmt" type="number" min="0" step="any" required placeholder="0"></label>'
+    + '<div class="exp-grid"><label>總金額（只算一次）<input id="fAmt" type="number" min="0" step="any" required placeholder="0"></label>'
     + '<label>幣別<select id="fCur"><option value="THB">THB 泰銖</option><option value="NTD">NT$ 台幣</option></select></label></div>'
-    + '<div class="exp-grid"><label>匯率（1 THB = NT$）<input id="fRate" type="number" min="0" step="any" value="'+store.rate+'"></label>'
-    + '<label>換算金額（另一幣別，可手動改）<input id="fConverted" type="number" min="0" step="any" placeholder="自動換算"></label></div>'
+    + '<div class="exp-grid"><label>匯率（1 THB = NT$，存進這筆）<input id="fRate" type="number" min="0" step="any" value="'+store.rate+'"></label>'
+    + '<label>換算 NT$（結算金額）<input id="fConverted" type="number" min="0" step="any" placeholder="自動換算"></label></div>'
     + '<div class="exp-grid"><label>誰付款<select id="fPayer">'+payerOpts+'</select></label>'
     + '<label>新增成員<div class="member-add"><input id="fNewMember" placeholder="名字"><button type="button" id="fAddMember">加入</button></div></label></div>'
     + '<label>幫誰付／分攤給誰（勾選多人均分）<span class="split-checks" id="fSplitWrap">'+splitChecks+'</span></label>'
     + '<div class="exp-grid"><label>分類<select id="fCat">'+catOpts+'</select></label>'
-    + '<label>狀態<select id="fStatus">'+statusOpts+'</select></label></div>'
-    + '<div class="exp-grid"><label>已付訂金／已付金額（沒有填 0）<input id="fDeposit" type="number" min="0" step="any" value="0"></label>'
-    + '<label>扣款日／付尾款日（可不填）<input id="fCharge" type="date"></label></div>'
+    + '<label>狀態<select id="fStatus"><option value="paid">已付清</option><option value="partial">已付訂金／部分付款</option><option value="unpaid">未付（計入總計）</option><option value="planned">待付預計（未計入總計）</option></select></label></div>'
+    + '<div class="exp-grid"><label>第一筆付款／訂金（沒有填 0）<input id="fPay1" type="number" min="0" step="any" value="0"></label>'
+    + '<label>第一筆付款方式<select id="fPay1Method">'+methodOpts('cash')+'</select></label></div>'
+    + '<div class="exp-grid"><label>第二筆付款／尾款（沒有填 0）<input id="fPay2" type="number" min="0" step="any" value="0"></label>'
+    + '<label>第二筆付款方式<select id="fPay2Method">'+methodOpts('cash')+'</select></label></div>'
+    + '<div class="exp-grid"><label>扣款日／付尾款日（可不填）<input id="fCharge" type="date"></label>'
+    + '<label>備註（可不填）<input id="fNote" placeholder="例如：含公園費現金"></label></div>'
     + '<label class="spont-toggle"><input type="checkbox" id="fSpont"><span>臨時決定／不在預定內的花費（紫色標示）</span></label>'
     + '<p class="balance-hint" id="fBalanceHint"></p>'
     + '<button class="exp-submit" type="submit" id="expSubmit">加入記帳</button>'
@@ -1311,7 +1617,7 @@ function dayExpenseHTML(day){
   var h = '<section class="day-sec" id="dayExpSec"><h2>今天記帳（'+day.date+'）'
         + '<span class="hint">日期自動固定這天・總表在最後「記帳」分頁</span></h2>';
   if (rows.length) {
-    h += '<p class="exp-sub">今天小計 '+subtotalText(totalsFor(rows))+'</p><div class="cost-list">'
+    h += '<p class="exp-sub">今天小計 ' + daySubtotalText(rows) + '</p><div class="cost-list">'
        + rows.map(function(e){ return expenseRowHTML(e, false); }).join('') + '</div>';
   } else {
     h += '<div class="exp-empty">今天還沒有記帳，在下面新增一筆。</div>';
@@ -1331,25 +1637,32 @@ function refreshExpenseView(scrollToId){
 function bindExpenseUI(fixedDay){
   var form = document.getElementById('expForm');
   if (!form) return;
+  function paidFromForm(){
+    return (parseFloat(document.getElementById('fPay1').value) || 0)
+         + (parseFloat(document.getElementById('fPay2').value) || 0);
+  }
   function updateHint(){
     var amt = parseFloat(document.getElementById('fAmt').value) || 0;
-    var dep = parseFloat(document.getElementById('fDeposit').value) || 0;
-    var status = document.getElementById('fStatus').value;
     var cur = document.getElementById('fCur').value;
-    if (status === 'paid') dep = amt;
-    var bal = Math.max(0, amt - dep);
+    var status = document.getElementById('fStatus').value;
+    var paid = status === 'paid' && paidFromForm() === 0 ? amt : paidFromForm();
+    var bal = Math.max(0, amt - paid);
     document.getElementById('fBalanceHint').textContent = amt > 0
-      ? '已付 ' + curLabel(cur) + fmt(Math.min(amt, dep)) + '・尚欠 ' + curLabel(cur) + fmt(bal)
+      ? '總額只算一次・已付 ' + curLabel(cur) + fmt(paid) + '・尚欠 ' + curLabel(cur) + fmt(bal)
+        + (paid > amt ? '・多付 ' + curLabel(cur) + fmt(paid - amt) + '（如銀行手續費，不重複計入總額）' : '')
+        + (status === 'planned' && paid === 0 ? '・待付預計不計入總計' : '')
       : '';
   }
-  ['fAmt','fDeposit','fStatus','fCur'].forEach(function(id){
+  ['fAmt','fPay1','fPay2','fStatus','fCur'].forEach(function(id){
     document.getElementById(id).oninput = updateHint;
     document.getElementById(id).onchange = updateHint;
   });
   function syncConverted(){
     var amt = parseFloat(document.getElementById('fAmt').value) || 0;
     var rate = parseFloat(document.getElementById('fRate').value) || store.rate;
-    document.getElementById('fConverted').value = amt ? Math.round(convertAmt(amt, document.getElementById('fCur').value, rate) * 100) / 100 : '';
+    var cur = document.getElementById('fCur').value;
+    document.getElementById('fConverted').value = amt
+      ? Math.round((cur === 'THB' ? amt * rate : amt) * 100) / 100 : '';
   }
   document.getElementById('fAmt').addEventListener('input', syncConverted);
   document.getElementById('fCur').addEventListener('change', syncConverted);
@@ -1357,13 +1670,6 @@ function bindExpenseUI(fixedDay){
     var v = parseFloat(this.value);
     if (v > 0) { store.rate = v; saveStore(); }
     syncConverted();
-  });
-  document.getElementById('fConverted').addEventListener('input', function(){
-    var conv = parseFloat(this.value) || 0;
-    var rate = parseFloat(document.getElementById('fRate').value) || store.rate;
-    var cur = document.getElementById('fCur').value;
-    document.getElementById('fAmt').value = conv ? Math.round(convertAmt(conv, otherCur(cur), rate) * 100) / 100 : '';
-    updateHint();
   });
   document.getElementById('fAddMember').onclick = function(){
     var name = document.getElementById('fNewMember').value.trim();
@@ -1380,11 +1686,20 @@ function bindExpenseUI(fixedDay){
   main.querySelectorAll('[data-payoff]').forEach(function(b){
     b.onclick = function(){
       var e = store.expenses.filter(function(x){ return x.id === b.getAttribute('data-payoff'); })[0];
-      if (e) { e.deposit = e.amt; e.status = 'paid'; saveStore(); refreshExpenseView(); }
+      if (!e) return;
+      var bal = expBalance(e);
+      if (bal > 0) {
+        e.payments = e.payments || [];
+        e.payments.push({amt:bal, cur:e.cur, method:'cash', date:'', note:'付清尾款'});
+      }
+      e.planned = false;
+      ExpenseModule.refreshStatus(e);
+      saveStore(); refreshExpenseView();
     };
   });
   main.querySelectorAll('[data-del]').forEach(function(b){
     b.onclick = function(){
+      if (!confirm('刪除這一筆記帳？')) return;
       store.expenses = store.expenses.filter(function(x){ return x.id !== b.getAttribute('data-del'); });
       if (editingId === b.getAttribute('data-del')) editingId = null;
       saveStore(); refreshExpenseView();
@@ -1399,17 +1714,23 @@ function bindExpenseUI(fixedDay){
       document.getElementById('fAmt').value = e.amt;
       document.getElementById('fCur').value = e.cur;
       document.getElementById('fCat').value = e.cat;
-      document.getElementById('fStatus').value = e.status;
-      document.getElementById('fDeposit').value = e.deposit || 0;
+      document.getElementById('fStatus').value = !ExpenseModule.isActual(e) ? 'planned'
+        : (expBalance(e) <= 0 ? 'paid' : (expPaidAmt(e) > 0 ? 'partial' : 'unpaid'));
+      var pays = e.payments || [];
+      document.getElementById('fPay1').value = pays[0] ? pays[0].amt : 0;
+      document.getElementById('fPay1Method').value = pays[0] ? (pays[0].method || 'other') : 'cash';
+      var rest = pays.slice(1).reduce(function(s,p){ return s + (Number(p.amt) || 0); }, 0);
+      document.getElementById('fPay2').value = rest;
+      document.getElementById('fPay2Method').value = pays[1] ? (pays[1].method || 'cash') : 'cash';
       document.getElementById('fCharge').value = e.chargeDate || '';
+      document.getElementById('fNote').value = e.note || '';
       document.getElementById('fSpont').checked = !!e.spont;
       document.getElementById('fRate').value = Number(e.rate) > 0 ? e.rate : store.rate;
-      document.getElementById('fConverted').value = (e.converted !== undefined && e.converted !== null)
-        ? e.converted : Math.round(convertAmt(Number(e.amt) || 0, e.cur, e.rate) * 100) / 100;
+      syncConverted();
       if (e.payer && store.members.indexOf(e.payer) < 0) store.members.push(e.payer);
       document.getElementById('fPayer').value = e.payer || store.members[0];
       main.querySelectorAll('.fSplit').forEach(function(c){
-        c.checked = !!(e.splitWith && e.splitWith.indexOf(c.value) >= 0);
+        c.checked = !!((e.splitWith || e.split || []).indexOf(c.value) >= 0);
       });
       var fDay = document.getElementById('fDay');
       if (fDay) fDay.value = e.day;
@@ -1425,41 +1746,49 @@ function bindExpenseUI(fixedDay){
   form.onsubmit = function(ev){
     ev.preventDefault();
     var fDay = document.getElementById('fDay');
+    var cur = document.getElementById('fCur').value;
+    var amt = parseFloat(document.getElementById('fAmt').value) || 0;
+    var status = document.getElementById('fStatus').value;
+    var payments = [];
+    var p1 = parseFloat(document.getElementById('fPay1').value) || 0;
+    var p2 = parseFloat(document.getElementById('fPay2').value) || 0;
+    if (p1 > 0) payments.push({amt:p1, cur:cur, method:document.getElementById('fPay1Method').value, date:'', note:'訂金／第一筆付款'});
+    if (p2 > 0) payments.push({amt:p2, cur:cur, method:document.getElementById('fPay2Method').value, date:'', note:'尾款／第二筆付款'});
+    if (status === 'paid' && !payments.length && amt > 0) {
+      payments.push({amt:amt, cur:cur, method:document.getElementById('fPay1Method').value, date:'', note:'付清'});
+    }
+    var splitWith = Array.prototype.map.call(main.querySelectorAll('.fSplit:checked'), function(c){ return c.value; });
     var data = {
       item: document.getElementById('fItem').value.trim(),
-      amt: parseFloat(document.getElementById('fAmt').value) || 0,
-      cur: document.getElementById('fCur').value,
+      amt: amt, cur: cur,
       cat: document.getElementById('fCat').value,
-      status: document.getElementById('fStatus').value,
-      deposit: parseFloat(document.getElementById('fDeposit').value) || 0,
+      planned: status === 'planned' && !payments.length,
+      payments: payments,
       chargeDate: document.getElementById('fCharge').value,
+      note: document.getElementById('fNote').value.trim(),
       spont: document.getElementById('fSpont').checked,
       rate: parseFloat(document.getElementById('fRate').value) || store.rate,
-      converted: parseFloat(document.getElementById('fConverted').value) || 0,
       payer: document.getElementById('fPayer').value,
-      splitWith: Array.prototype.map.call(main.querySelectorAll('.fSplit:checked'), function(c){ return c.value; }),
+      splitWith: splitWith, split: splitWith.slice(),
       day: fDay ? fDay.value : fixedDay
     };
-    if (!data.converted) data.converted = Math.round(convertAmt(data.amt, data.cur, data.rate) * 100) / 100;
     if (!data.item) return;
-    if (data.status === 'paid') data.deposit = data.amt;
-    if (data.deposit >= data.amt && data.amt > 0) { data.deposit = data.amt; data.status = 'paid'; }
-    else if (data.deposit > 0 && data.status === 'unpaid') data.status = 'deposit';
+    data.id = editingId || 'e' + Date.now();
+    var dups = ExpenseModule.findDuplicates(store.expenses, data);
+    if (dups.length && !confirm('可能重複記帳：同日期已有「' + dups[0].item + '」'
+        + curLabel(dups[0].cur) + fmt(dups[0].amt) + '。還是要存嗎？')) return;
+    ExpenseModule.refreshStatus(data);
     if (editingId) {
-      store.expenses.forEach(function(e){
-        if (e.id === editingId) {
-          /* editing from a day tab keeps the entry's own date */
-          if (!fDay) data.day = e.day;
-          e.item = data.item; e.amt = data.amt; e.cur = data.cur; e.cat = data.cat;
-          e.status = data.status; e.deposit = data.deposit;
-          e.chargeDate = data.chargeDate; e.day = data.day; e.spont = data.spont;
-          e.rate = data.rate; e.converted = data.converted;
-          e.payer = data.payer; e.splitWith = data.splitWith;
-        }
+      store.expenses = store.expenses.map(function(e){
+        if (e.id !== editingId) return e;
+        if (!fDay) data.day = e.day;
+        var out = {}; Object.keys(e).forEach(function(k){ out[k] = e[k]; });
+        Object.keys(data).forEach(function(k){ out[k] = data[k]; });
+        delete out.deposit; delete out.converted;
+        return out;
       });
       editingId = null;
     } else {
-      data.id = 'e' + Date.now();
       store.expenses.push(data);
     }
     saveStore();
@@ -1467,44 +1796,50 @@ function bindExpenseUI(fixedDay){
   };
 }
 
+function duplicateWarnings(){
+  var seen = {}, warns = [];
+  store.expenses.forEach(function(e){
+    ExpenseModule.findDuplicates(store.expenses, e).forEach(function(d){
+      var key = [e.id, d.id].sort().join('|');
+      if (!seen[key]) { seen[key] = 1; warns.push(e.day + '「' + e.item + '」與「' + d.item + '」同金額 ' + curLabel(e.cur) + fmt(e.amt)); }
+    });
+  });
+  return warns;
+}
+
 function renderExpenses(){
   current = -3;
-  var t = totalsFor(store.expenses);
-  var h = '<div class="day-head"><h2>記帳總表</h2><div class="sub">每天分頁底部記的都會匯到這裡，可依日期或分類看，存在這支手機、離線也能記</div>' + legendHTML() + '</div>';
-  h += '<section class="cost-sec"><div class="exp-total">'
-     + '<div class="box"><div class="n">泰銖總計 THB</div><div class="a">'+fmt(t.THB.total)+'</div><small>已付 '+fmt(t.THB.paid)+'・尚欠 '+fmt(t.THB.balance)+'</small></div>'
-     + '<div class="box"><div class="n">台幣總計 NT$</div><div class="a">'+fmt(t.NTD.total)+'</div><small>已付 '+fmt(t.NTD.paid)+'・尚欠 '+fmt(t.NTD.balance)+'</small></div>'
-     + '</div>'
-     + '<div class="rate-row"><span>匯率估算 1 THB = NT$</span><input id="rateInput" type="number" step="0.01" min="0" value="'+store.rate+'">'
-     + '<span>全部換算約 <b>NT$'+fmt(t.NTD.total + t.THB.total * store.rate)+'</b>（僅估算）</span></div></section>';
-
-  var settle = computeSettlement(store.expenses, store.rate);
-  h += '<section class="cost-sec"><h2>分帳結算<span class="hint">全部換算成 NT$，最少轉帳筆數</span></h2>';
-  if (!settle.used) {
-    h += '<div class="exp-empty">還沒有分帳資料。新增記帳時選「誰付款」並勾選分攤成員，這裡就會自動算誰要付給誰。</div>';
-  } else if (!settle.transfers.length) {
-    h += '<div class="exp-empty">目前不用互相轉帳，帳已經平了。</div>';
-  } else {
-    h += '<div class="cost-list">' + settle.transfers.map(function(tr){
-      return '<div class="settle-row"><span>'+esc(tr.from)+' 要付給 '+esc(tr.to)+'</span><b>NT$'+fmt(tr.amt)+'</b></div>';
-    }).join('') + '</div>';
+  var h = '<div class="day-head"><h2>記帳總表</h2><div class="sub">一筆花費只算一次，訂金和尾款是付款紀錄；待付預計不計入總計。資料存在這支手機、離線也能記</div>' + legendHTML() + '</div>';
+  var warns = duplicateWarnings();
+  if (warns.length) {
+    h += '<div class="dup-warn"><b>可能重複記帳，請檢查（不會自動刪除）：</b><br>' + warns.map(esc).join('<br>') + '</div>';
   }
-  h += '</section>';
+  h += ExpenseModule.statsHTML(store);
+  h += '<section class="cost-sec"><h2>現金錢包設定<span class="hint">換匯金額可修改</span></h2>'
+     + '<div class="wallet-grid">'
+     + '<label>換出 NT$<input id="walletTWD" type="number" min="0" step="any" value="' + (store.cashWallet.exchangedTWD || 0) + '"></label>'
+     + '<label>拿到 THB<input id="walletTHB" type="number" min="0" step="any" value="' + (store.cashWallet.receivedTHB || 0) + '"></label>'
+     + '</div>'
+     + '<div class="rate-row"><span>新記帳預設匯率 1 THB = NT$</span><input id="rateInput" type="number" step="0.01" min="0" value="'+store.rate+'">'
+     + '<span>每筆匯率在輸入時鎖定，改這裡不重算舊帳</span></div>'
+     + '<div class="exp-tools"><button id="expExport" type="button">匯出記帳 JSON</button>'
+     + '<label>匯入 JSON<input id="expImport" type="file" accept="application/json,.json"></label></div>'
+     + '</section>';
 
-  /* balance-due list, soonest charge date first */
   var due = store.expenses.filter(function(e){ return expBalance(e) > 0; }).sort(function(a, b){
     if (!a.chargeDate && !b.chargeDate) return EXP_DAYS.indexOf(a.day) - EXP_DAYS.indexOf(b.day);
     if (!a.chargeDate) return 1;
     if (!b.chargeDate) return -1;
     return a.chargeDate < b.chargeDate ? -1 : 1;
   });
-  h += '<section class="cost-sec"><h2>待付／將扣款<span class="hint">依扣款日排序</span></h2>';
+  h += '<section class="cost-sec"><h2>待付／尚欠<span class="hint">依扣款日排序</span></h2>';
   if (due.length) {
     h += '<div class="cost-list">' + due.map(function(e){
-      return '<div class="exp-row'+(e.spont ? ' spont' : '')+'"><div class="name">'+esc(e.item)
+      return '<div class="exp-row'+(e.spont ? ' spont' : '')+'">' + catIcon(e.cat)
+        + '<div class="name">'+esc(e.item)
         + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
-        + '<small>'+esc(e.day+'・'+e.cat+'・'+STATUS_LABEL[e.status]
-        + (expPaidAmt(e) > 0 ? '・已付訂金 '+fmt(expPaidAmt(e))+'／總額 '+fmt(e.amt) : ''))+'</small></div>'
+        + '<small>'+esc(e.day+'・'+e.cat+'・'+(ExpenseModule.isActual(e) ? (STATUS_LABEL[e.status] || e.status) : '待付預計（未計入總計）')
+        + (expPaidAmt(e) > 0 ? '・已付 '+fmt(expPaidAmt(e))+'／總額 '+fmt(e.amt) : ''))+'</small></div>'
         + '<div><div class="due-amt">尚欠 '+curLabel(e.cur)+fmt(expBalance(e))
         + '<small>'+(e.chargeDate ? chargeText(e)+' 扣款／付尾款' : '扣款日未定，可編輯設定')+'</small></div>'
         + '<div class="exp-actions"><button data-payoff="'+e.id+'">付清</button>'
@@ -1525,7 +1860,7 @@ function renderExpenses(){
       return store.expView === 'cat' ? e.cat === g : e.day === g;
     });
     if (!rows.length) return;
-    h += '<section class="cost-sec"><h2>'+g+'<span class="hint">小計 '+subtotalText(totalsFor(rows))+'</span></h2>'
+    h += '<section class="cost-sec"><h2>'+g+'<span class="hint">小計 '+daySubtotalText(rows)+'</span></h2>'
        + '<div class="cost-list">'
        + rows.map(function(e){ return expenseRowHTML(e, store.expView === 'cat'); }).join('')
        + '</div></section>';
@@ -1539,6 +1874,38 @@ function renderExpenses(){
   document.getElementById('rateInput').onchange = function(ev){
     var v = parseFloat(ev.target.value);
     if (v > 0) { store.rate = v; saveStore(); renderExpenses(); }
+  };
+  function saveWallet(){
+    store.cashWallet = {
+      exchangedTWD: parseFloat(document.getElementById('walletTWD').value) || 0,
+      receivedTHB: parseFloat(document.getElementById('walletTHB').value) || 0
+    };
+    saveStore(); renderExpenses();
+  }
+  document.getElementById('walletTWD').onchange = saveWallet;
+  document.getElementById('walletTHB').onchange = saveWallet;
+  document.getElementById('expExport').onclick = function(){
+    var blob = new Blob([ExpenseModule.exportJSON(store)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'phuket-2026-expenses.json';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  };
+  document.getElementById('expImport').onchange = function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    if (!confirm('匯入會取代目前手機上的記帳與行程紀錄，確定嗎？建議先匯出備份。')) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        store = ExpenseModule.importJSON(String(reader.result));
+        store.expenses.forEach(function(e){ if (!e.splitWith) e.splitWith = (e.split || []).slice(); });
+        if (!store.members || !store.members.length) store.members = ['我'];
+        saveStore(); renderExpenses();
+      } catch(err) { alert('匯入失敗：檔案不是有效的記帳 JSON'); }
+    };
+    reader.readAsText(file);
   };
   document.getElementById('viewDay').onclick = function(){ store.expView = 'day'; saveStore(); renderExpenses(); };
   document.getElementById('viewCat').onclick = function(){ store.expView = 'cat'; saveStore(); renderExpenses(); };
