@@ -386,15 +386,11 @@
   .exp-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .exp-tools button,.exp-tools label{appearance:none;font:inherit;font-size:14.5px;font-weight:800;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--teal-soft);color:var(--teal);border:1.5px solid var(--teal)}
   .exp-tools input[type=file]{display:none}
-  .dup-warn{background:var(--coral-soft);border:1.5px solid var(--coral);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
-  .recon-box{background:var(--teal-soft);border:1.5px solid var(--teal);border-radius:14px;padding:14px;margin-bottom:12px;font-size:15px;line-height:1.6}
-  .recon-btn{appearance:none;font:inherit;font-size:16px;font-weight:800;border-radius:12px;min-height:50px;padding:12px 16px;cursor:pointer;background:var(--teal);color:#fff;border:1.5px solid var(--teal);width:100%;margin-top:8px}
-  .suspect-chip{display:inline-block;background:var(--coral);color:#fff;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:7px;vertical-align:2px}
-  .exp-actions button.suspect-del{background:var(--coral-soft);color:var(--coral);border:1px solid var(--coral)}
+  .unused{background:var(--coral-soft);border:1.5px solid var(--coral);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
   .cost-edit-wrap{position:relative}
   .cost-edit-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-  .cost-edit-btn{appearance:none;font:inherit;font-size:14.5px;font-weight:800;border-radius:999px;min-height:42px;padding:8px 16px;cursor:pointer;background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
-  .cost-edit-btn.primary{background:var(--teal);color:#fff}
+  .cost-edit-btn{appearance:none;font:inherit;font-size:13.5px;font-weight:700;border-radius:999px;min-height:34px;padding:5px 13px;cursor:pointer;background:transparent;color:var(--muted);border:1px solid var(--border)}
+  .cost-edit-btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
   .cost-edit-box{margin-top:10px;background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:12px}
   .cost-edit-box textarea{width:100%;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px;box-sizing:border-box}
 
@@ -522,7 +518,7 @@
       var dep = num(e.deposit);
       if (e.status === 'paid' && dep <= 0) dep = num(e.amt);
       if (dep > 0) out.payments.push({ amt: Math.min(dep, num(e.amt)), cur: e.cur,
-        method: e.method || 'other', date: e.chargeDate || '', note: '舊版已付金額遷移' });
+        method: e.method || 'other', date: e.chargeDate || '', note: '' });
     }
     /* Prefilled bookings that were never paid stay planned and out of actuals. */
     out.planned = !!e.planned || (paidAmt(out) === 0 &&
@@ -534,7 +530,7 @@
     store = store || {};
     if (!num(store.rate)) store.rate = 0.97;
     if (!Array.isArray(store.expenses)) store.expenses = [];
-    if (store.expVer !== 3) {
+    if (!store.expVer || store.expVer < 3) {
       store.expenses = store.expenses.map(function (e) { return migrateExpense(e, store.rate); });
       store.expVer = 3;
     }
@@ -648,21 +644,17 @@
   function expenseRowHTML(e, store) {
     var c = catOf(e.cat), bal = balance(e);
     var orig = e.cur === 'THB' ? 'THB ' + fmt(e.amt) + ' · ' : '';
-    var bits = [c.name, e.payer ? e.payer + ' 付' : '',
-      e.planned && !isActual(e) ? '待付（未計入總計）' : (bal > 0 ? '尚欠 ' + (e.cur === 'THB' ? 'THB ' : 'NT$') + fmt(bal) : '已付清'),
-      e.note || ''].filter(Boolean).join('・');
     return '<div class="exp-row' + (e.spont ? ' spont' : '') + '">'
       + '<div class="exp-icon" style="background:' + c.color + '22">' + c.icon + '</div>'
       + '<div class="name">' + esc(e.item) + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
-      + '<small>' + esc(bits) + '</small></div>'
+      + '<small>' + esc(c.name + '・' + (bal > 0 ? '未付' : '已付')) + '</small></div>'
       + '<div class="amt">' + orig + 'NT$' + fmt(amtNTD(e, store.rate)) + '</div></div>';
   }
   function statsHTML(store) {
     var s = stats(store), w = cashWallet(store), su = settleUp(store);
     var h = '<section class="cost-sec"><h2>花費統計</h2>'
-      + '<div class="exp-total"><div class="box"><div class="n">實際總花費（結算幣別）</div>'
-      + '<div class="a">NT$' + fmt(s.totalNTD) + '</div><small>' + s.count + ' 筆'
-      + (s.plannedNTD ? '・待付 NT$' + fmt(s.plannedNTD) + ' 未計入' : '') + '</small></div></div>';
+      + '<div class="exp-total"><div class="box"><div class="n">總花費</div>'
+      + '<div class="a">NT$' + fmt(s.totalNTD) + '</div><small>' + s.count + ' 筆</small></div></div>';
     s.byCat.forEach(function (c) {
       h += '<div class="cat-bar"><div class="cat-bar-head"><span>' + c.icon + ' ' + c.name + '</span>'
         + '<span><b>NT$' + fmt(c.totalNTD) + '</b> · ' + c.pct.toFixed(1) + '%</span></div>'
@@ -677,15 +669,15 @@
       return '<div class="cat-bar"><div class="cat-bar-head"><span>' + (METHODS[k]||k) + '</span><span><b>NT$' + fmt(s.byMethod[k]) + '</b> · ' + pct.toFixed(1) + '%</span></div>'
         + '<div class="cat-bar-track"><div class="cat-bar-fill" style="width:' + pct + '%;background:var(--teal)"></div></div></div>';
     }).join('') : '<div class="exp-empty">還沒有付款紀錄。</div>');
-    h += '<h3>現金錢包</h3><p>換匯 NT$' + fmt(w.exchangedTWD) + ' → THB ' + fmt(w.receivedTHB)
-      + '・現金已花 THB ' + fmt(w.cashSpentTHB) + '・<b>剩 THB ' + fmt(w.remainingTHB) + '</b>'
-      + '<br>刷卡約 NT$' + fmt(w.cardNTD) + '・Wise 約 NT$' + fmt(w.wiseNTD) + '</p>';
+    h += '<h3>現金</h3><div class="exp-row"><div class="name">現金剩餘<small>換匯 NT$' + fmt(w.exchangedTWD)
+      + ' → THB ' + fmt(w.receivedTHB) + '・已花 THB ' + fmt(w.cashSpentTHB) + '</small></div>'
+      + '<div class="amt">THB ' + fmt(w.remainingTHB) + '</div></div>';
     h += '<h3>分帳結算</h3>' + (su.transfers.length
       ? su.transfers.map(function (t) {
           return '<div class="exp-row"><div class="name">' + esc(t.from) + ' → ' + esc(t.to)
             + '</div><div class="amt">NT$' + fmt(t.amtNTD) + '</div></div>';
         }).join('')
-      : '<div class="exp-empty">目前不用互相轉帳，帳已結清。</div>');
+      : '<div class="exp-empty">不用轉帳</div>');
     return h + '</section>';
   }
   function listHTML(store, dayOrder) {
@@ -804,7 +796,7 @@ var DAYS = [
     {t:"06:00", title:"下班，睡到自然醒", desc:"今天不趕行程。"},
     {t:"12:00", t2:"之前", title:"Mae Pon 退房", desc:"拖行李去 DKaYa，可先寄放。"},
     {leg:"walk", title:"Mae Pon → DKaYa", meta:"<b>400–500 米</b>，拖行李走也沒問題。", walk:{ok:true,text:"可步行・5–7 分鐘"}},
-    {t:"下午", title:"入住 DKaYa Hostel", desc:"住 2 晚（12/24–26）。下午 Bang Niang 海灘游泳、按摩，或 Valhalla Teahouse 海景咖啡。", tags:[["cash","NT$683・待確認是否扣款"]]},
+    {t:"下午", title:"入住 DKaYa Hostel", desc:"住 2 晚（12/24–26）。下午 Bang Niang 海灘游泳、按摩，或 Valhalla Teahouse 海景咖啡。", tags:[["paid","NT$683"]]},
     {t:"下午", kind:"opt", title:"備選：Valhalla Teahouse 海邊白色咖啡廳", desc:"Bang Niang 附近懸崖邊的白色咖啡廳，有大拱窗正對海景，約 09:30–18:30 營業。下午沒事可以去坐坐看海，記得 15:30 要出門去 Sea Dragon，別坐過頭。", tags:[["opt","備選・有空再去"]]},
     {leg:"walk", title:"DKaYa → Bang Niang 海灘", meta:"約 <b>1.1 公里</b>。", walk:{ok:true,text:"可步行・約 14 分鐘"}},
     {t:"15:30", title:"出門去 Sea Dragon 試裝備", desc:"16:00 前要到店裡，試裝備＋付尾款。", tags:[["cash","尾款現金 THB 4,850"]]},
@@ -846,64 +838,29 @@ var DAYS = [
 ];
 
 var COST_HTML =
- '<div class="day-head"><h2>費用總覽</h2><div class="sub">已付、未付、現金怎麼分包</div></div>' +
+ '<div class="day-head"><h2>費用・時刻表</h2></div>' +
 
- '<section class="cost-sec"><h2>現金分包（分開放）</h2><div class="envelopes">' +
-   '<div class="env"><div class="n">公園費</div><div class="a">THB 700</div></div>' +
-   '<div class="env"><div class="n">Tee Pak Dee 住宿</div><div class="a">THB 3,900</div></div>' +
-   '<div class="env"><div class="n">潛水尾款 12/24</div><div class="a">THB 4,850</div></div>' +
- '</div><div class="note" style="margin-top:10px"><p>帶台幣 <b>20,000</b>：機場先換 <b>NT$6,000</b>，12/23 在 Old Town 再換剩下的（帶護照）。刷卡選<b>泰銖</b>，不要選台幣。</p></div></section>' +
-
- '<section class="cost-sec"><h2>已付</h2><div class="cost-list">' +
-   '<div class="cost-row"><div class="name">機票<small>CX489／CX773 去程・TR653／TR866 回程</small></div><div class="amt paid">NT$16,569</div></div>' +
-   '<div class="cost-row"><div class="name">12/21 Maya Bay／Phi Phi 快艇</div><div class="amt paid">NT$1,805</div></div>' +
-   '<div class="cost-row"><div class="name">12/22 James Bond／Panak 快艇</div><div class="amt paid">NT$1,805</div></div>' +
-   '<div class="cost-row"><div class="name">GoPro 租借</div><div class="amt paid">NT$1,400</div></div>' +
-   '<div class="cost-row"><div class="name">Mae Pon Guesthouse 1 晚<small>12/23–24，拷叻・Booking.com 已扣款</small></div><div class="amt paid">NT$480</div></div>' +
-   '<div class="cost-row"><div class="name">Sea Dragon 潛水訂金<small>總額 THB 6,850，訂金已付，尾款 12/24 付</small></div><div class="amt paid">THB 2,000</div></div>' +
+ '<section class="cost-sec"><h2>花費</h2><div class="envelopes">' +
+   '<div class="env"><div class="n">總花費</div><div class="a">NT$39,999</div></div>' +
+   '<div class="env"><div class="n">現金剩餘</div><div class="a">THB 1,919</div></div>' +
  '</div></section>' +
 
- '<section class="cost-sec"><h2>未付</h2><div class="cost-list">' +
-   '<div class="cost-row"><div class="name">公園費現金<small>12/21 THB 400 ＋ 12/22 THB 300，出海當天帶身上</small></div><div class="amt unpaid">THB 700</div></div>' +
-   '<div class="cost-row"><div class="name">Tee Pak Dee 住宿<small>12/20–23，普吉鎮</small></div><div class="amt unpaid">THB 3,900</div></div>' +
-   '<div class="cost-row"><div class="name">DKaYa Hostel<small>12/24–26，Bang Niang・待確認是否扣款，確認後在記帳改狀態</small></div><div class="amt unpaid">NT$683</div></div>' +
-   '<div class="cost-row"><div class="name">Sea Dragon Koh Bon 潛水尾款<small>總額 THB 6,850・訂金 THB 2,000 已付・尾款 12/24 試裝備時付</small></div><div class="amt unpaid">尾款 THB 4,850</div></div>' +
-   '<div class="cost-row"><div class="name">交通（估計）<small>機場 minivan、去拷叻 van、去機場 van、短程叫車</small></div><div class="amt unpaid">THB 1,200–1,800</div></div>' +
-   '<div class="cost-row"><div class="name">食物（估計）</div><div class="amt unpaid">THB 3,600–6,000</div></div>' +
+ '<section class="cost-sec"><h2>Van／接送時刻表</h2><div class="tt-list">' +
+   '<div class="tt"><span class="when">12/20</span><b>普吉機場 → 普吉鎮</b><p>Bolt THB 420</p></div>' +
+   '<div class="tt"><span class="when">12/23</span><b>普吉鎮 → 拷叻</b><p>12Go 14:20 出發，16:15 到 Bang Niang</p></div>' +
+   '<div class="tt"><span class="when">12/26</span><b>拷叻 → 普吉機場</b><p>12Go 15:40 Nang Thong 出發，16:50 到機場</p></div>' +
  '</div></section>' +
 
- '<section class="cost-sec"><h2>步行可到總覽</h2><ul class="walk-list">' +
-   '<li><span>Tee Pak Dee → Phuket Power 泰拳</span><span class="dist">5–10 分鐘</span></li>' +
+ '<section class="cost-sec"><h2>步行</h2><ul class="walk-list">' +
    '<li><span>Tee Pak Dee → Old Town Thalang Rd</span><span class="dist">約 15 分鐘</span></li>' +
    '<li><span>Mae Pon → DKaYa</span><span class="dist">400–500 米・5–7 分鐘</span></li>' +
    '<li><span>DKaYa → Bang Niang 夜市</span><span class="dist">約 175 米・2–3 分鐘</span></li>' +
    '<li><span>DKaYa → Bang Niang 海灘</span><span class="dist">約 1.1 公里・14 分鐘</span></li>' +
-   '<li><span>DKaYa → Sea Dragon 店裡</span><span class="dist" style="color:var(--coral)">約 2 公里以上・搭車 5 分鐘</span></li>' +
  '</ul></section>' +
 
- '<section class="cost-sec"><h2>備選參考（這次不順路）</h2><ul class="spot-list">' +
-   '<li><span class="when">下次再去</span><b>Baanrai I Talay Cafe</b>：Kamala 山上的海景咖啡廳，位置在普吉西岸山區，這次住普吉鎮又要趕去拷叻，繞過去太遠，留到下次住西岸海灘時再去。</li>' +
- '</ul></section>' +
-
- '<section class="cost-sec"><h2>Van／接送時刻表</h2><div class="tt-list">' +
-   '<div class="tt"><span class="when">12/20 抵達</span><b>普吉機場 → 普吉鎮飯店</b><p>共享 minivan（P.M.K.）在入境大廳櫃檯買票，<b>沒有固定時刻表</b>，人滿或定時發車，約 <b>THB 150</b>。先確認價格、確認送到飯店門口，再付錢。</p></div>' +
-   '<div class="tt"><span class="when">12/23</span><b>普吉鎮 → 拷叻</b><p>Bus Terminal 1 共享 van 約 <b>THB 250</b>，班次現場確認。Call Me Taxi 共享車從機場出發，約 <b>THB 520</b>，普吉鎮接送未確認，先問清楚。465 路巴士從 Bus Terminal 2 出發。車程約 2.5 小時，約 15:00 出發、17:30 到。</p><div class="tt-times"><span>Call Me Taxi 09:30</span><span>13:30</span><span>15:30</span></div></div>' +
-   '<div class="tt"><span class="when">12/26 回程</span><b>拷叻 → 普吉機場</b><p>共享 van 約 <b>THB 500–525</b>，先跟 DKaYa 現場訂。<b>推薦 14:30 班</b>（最晚建議），16:30 班趕 20:20 飛機太緊。包車約 16:00 出發、約 <b>THB 1,200</b>。</p><div class="tt-times"><span>08:30</span><span>10:30</span><span class="rec">14:30 推薦</span><span>16:30</span></div></div>' +
- '</div><div class="note" style="margin-top:10px"><p>時刻表僅供參考，出發前一天跟飯店或櫃檯再確認一次班次和上車地點。</p></div></section>' +
-
- '<section class="cost-sec"><h2>我的規劃筆記</h2><div class="note">' +
-   '<p><b>節奏</b>：前半段住普吉鎮，出海兩天加夜班，傍晚只排輕鬆的晚餐按摩；夕陽排在 12/22，因為那天 16:30 就回來、時間充裕。後半段搬去拷叻放慢，重點是 12/25 Koh Bon 潛水。</p>' +
-   '<p><b>夜班</b>：12/21–23 泰國時間 21:00–06:00，所以出海日晚上不排遠的行程，20:00 前回飯店。</p>' +
-   '<p><b>備選原則</b>：琥珀色虛線卡都是備選，每天不重複，有空再去，累了直接跳過不影響主行程。</p>' +
- '</div></section>' +
-
- '<section class="cost-sec"><h2>重要提醒</h2><ul class="remind">' +
-   '<li><b>TDAC 入境卡</b>：12/17 起到 tdac.immigration.go.th 填，免費。第一晚地址填 Tee Pak Dee Resident。</li>' +
-   '<li><b>接送確認信</b>：出發前 2–3 天寄到 email，記得看垃圾信箱，確認 12/21、12/22 接送時間。</li>' +
-   '<li><b>刷卡</b>：選泰銖結帳，不要選台幣。</li>' +
-   '<li><b>行動電源</b>：放隨身座位下方，飛機上不能使用。</li>' +
-   '<li><b>地圖按鈕</b>：行程裡的「地圖」按鈕需要網路，會開啟 Google 地圖搜尋；不內嵌地圖，這一頁本身離線可看、不佔空間。</li>' +
-   '<li><b>App 先裝好</b>：Grab、Bolt（叫車比價）、12Go（van 班次）、Google Maps 離線地圖（普吉＋拷叻）、WhatsApp（跟業者聯絡）、Google 翻譯泰文離線包。</li>' +
+ '<section class="cost-sec"><h2>提醒</h2><ul class="remind">' +
+   '<li>刷卡選泰銖，不要選台幣。</li>' +
+   '<li>行動電源放隨身座位下方，飛機上不能使用。</li>' +
  '</ul></section>';
 
 /* ---------- packing list (first tab) ---------- */
@@ -932,7 +889,7 @@ var AMENITIES_HTML =
 var STORE_KEY = 'phuket-khaolak-2026-v1';
 var EXP_DAYS = ['出發前','12/20','12/21','12/22','12/23','12/24','12/25','12/26'];
 var EXP_CATS = ExpenseModule.CATEGORIES.map(function(c){ return c.name; });
-var STATUS_LABEL = {paid:'已付清', partial:'已付訂金／部分付款', deposit:'已付訂金', unpaid:'未付（計入總計）', planned:'待付預計（未計入總計）', scheduled:'將扣款', unknown:'待確認是否扣款'};
+var STATUS_LABEL = {paid:'已付', partial:'未付', deposit:'未付', unpaid:'未付', planned:'未付', scheduled:'未付', unknown:'未付'};
 /* amt = 總金額, deposit = 已付金額（訂金）, balance = amt - deposit,
    chargeDate = 扣款日／付尾款日 (YYYY-MM-DD, 可空) */
 var DEFAULT_EXPENSES = [
@@ -1059,11 +1016,8 @@ function chargeText(e){
 }
 function daySubtotalText(rows){
   var actual = rows.filter(function(e){ return ExpenseModule.isActual(e); });
-  var planned = rows.filter(function(e){ return !ExpenseModule.isActual(e); });
   var sum = actual.reduce(function(s,e){ return s + ExpenseModule.amtNTD(e, store.rate); }, 0);
-  var t = 'NT$' + fmt(sum);
-  if (planned.length) t += '（待付預計 ' + planned.length + ' 筆未計入）';
-  return t;
+  return 'NT$' + fmt(sum);
 }
 
 /* Google Maps links (online only; page itself stays offline) */
@@ -1123,12 +1077,12 @@ function stopHTML(rawIt, isNext, dayId, idx){
         + '<button class="copy-btn" data-copy="'+esc(it.addr)+'">複製地址給司機看</button>';
   if (it.desc) h += '<p>'+esc(it.desc)+'</p>';
   if (tags) h += '<div class="tags">'+tags+'</div>';
-  var vLabel = vState==='yes' ? '✓ 實際去了' : (vState==='no' ? '✕ 實際沒去' : '實際去了嗎？點一下標記');
+  var vLabel = vState==='yes' ? '✓ 去了' : (vState==='no' ? '✕ 沒去' : '去了嗎？');
   var mapQ = MAP_Q[it.title] || it.addr;
   h += '<div>' + (mapQ ? mapBtnHTML(mapQ) : '')
      + '<button class="visited-btn'+(vState?' '+vState:'')+'" data-visited="'+vKey+'">'+vLabel+'</button>'
      + '<button class="itin-edit-btn" data-itin-edit="'+vKey+'">編輯行程</button>'
-     + (it._edited ? '<button class="itin-edit-btn" data-itin-restore="'+vKey+'">還原</button> <span class="itin-edited">已修改</span>' : '')
+     + (it._edited ? '<button class="itin-edit-btn" data-itin-restore="'+vKey+'">還原</button>' : '')
      + '</div>';
   h += '</div></div></div>';
   return h;
@@ -1148,7 +1102,7 @@ function legHTML(rawIt, dayId, idx){
   }
   if (it.walk) h += '<span class="walk-verdict '+(it.walk.ok?'yes':'no')+'">'+(it.walk.ok?'✓ ':'✕ ')+esc(it.walk.text)+'</span>';
   h += '<div><button class="itin-edit-btn" data-itin-edit="'+dayId+'_'+idx+'">編輯標題</button>'
-     + (it._edited ? '<button class="itin-edit-btn" data-itin-restore="'+dayId+'_'+idx+'">還原</button> <span class="itin-edited">已修改</span>' : '')
+     + (it._edited ? '<button class="itin-edit-btn" data-itin-restore="'+dayId+'_'+idx+'">還原</button>' : '')
      + '</div>';
   h += '</div></div></div>';
   return h;
@@ -1221,19 +1175,18 @@ function renderDay(i){
   });
   flushActual(null);
   h += '</div>';
-  h += '<section class="day-sec"><h2>實際去了哪裡<span class="hint">填了會變成綠色方塊出現在上面行程裡</span></h2>'
+  h += '<section class="day-sec"><h2>實際去了哪裡</h2>'
      + '<form class="exp-form" id="actualForm">'
      + '<label>實際去的地方<input id="aPlace" required placeholder="例如：Lock Tien 吃福建麵"></label>'
      + '<div class="exp-grid"><label>時間（可不填）<input id="aTime" type="time"></label>'
-     + '<label>備註（可不填）<input id="aNote" placeholder="例如：花了 THB 180，很好吃"></label></div>'
+     + '<label>備註<input id="aNote" placeholder="例如：花了 THB 180，很好吃"></label></div>'
      + '<label class="spont-toggle"><input type="checkbox" id="aSpont"><span>臨時決定／不在預定內（紫色標示）</span></label>'
      + '<button class="exp-submit" type="submit" id="actualSubmit">加入實際行程</button>'
      + '<button class="exp-cancel" type="button" id="actualCancel">取消編輯</button>'
-     + '<p class="map-note">「地圖」按鈕需要網路，會開啟 Google 地圖搜尋；不內嵌地圖，這一頁本身離線可看、不佔空間。紀錄存在這支手機。</p>'
      + '</form></section>'
      + journalHTML(day);
   if (day.pack){
-    h += '<section class="day-sec"><h2>今天帶什麼<span class="hint">勾選會存在這支手機</span></h2><div class="pack-list">';
+    h += '<section class="day-sec"><h2>今天帶什麼</h2><div class="pack-list">';
     day.pack.forEach(function(item){
       h += '<label class="pack-item"><input type="checkbox" class="pack-check-day" data-pack="'+esc(item)+'"'+(store.pack[item]?' checked':'')+'><span>'+esc(item)+'</span></label>';
     });
@@ -1268,7 +1221,7 @@ function renderDay(i){
 var MOODS = ['😊 開心','😌 放鬆','🤩 興奮','😋 好吃','🥵 好熱','😴 好累','🤔 還好','😢 小難過'];
 function journalHTML(day){
   var list = store.journal[day.id] || [];
-  var h = '<section class="day-sec"><h2>心情雜記<span class="hint">送出後變成卡片，存在這支手機</span></h2>';
+  var h = '<section class="day-sec"><h2>心情雜記</h2>';
   if (store.notes[day.id]) {
     h += '<div class="journal-card"><div class="j-head"><span>先前的備註</span></div><p>'+esc(store.notes[day.id])+'</p></div>';
   }
@@ -1479,7 +1432,7 @@ function renderPack(){
   PACK_GROUPS.forEach(function(g){ total += g[1].length; });
   total += store.packCustom.length;
   var h = '<div class="day-head"><h2>旅行物品清單</h2>'
-        + '<div class="sub">出發前照著打勾，勾選會存在這支手機的瀏覽器裡・<span class="pack-progress" id="packProgress">已勾 0 / '+total+'</span></div></div>';
+        + '<div class="sub"><span class="pack-progress" id="packProgress">已勾 0 / '+total+'</span></div></div>';
   PACK_GROUPS.forEach(function(g){
     h += '<section class="cost-sec"><h2>'+esc(g[0])+'</h2><div class="pack-list">';
     g[1].forEach(function(item){
@@ -1499,7 +1452,7 @@ function renderPack(){
      + '<button type="submit" style="padding:11px 18px;border:none;border-radius:12px;background:var(--teal);color:#fff;font-size:16px;cursor:pointer">新增</button></form></section>';
   h += AMENITIES_HTML;
   h += '<div class="day-nav"><button id="clearPackBtn">清除全部勾選</button><button id="nextBtn" class="primary">看 12/20 行程 →</button></div>'
-     + '<footer>住宿盥洗用品依官網／訂房頁列示・離線可看</footer>';
+     + '';
   main.innerHTML = h;
   var checks = main.querySelectorAll('.pack-check');
   var progress = document.getElementById('packProgress');
@@ -1560,30 +1513,21 @@ function catIcon(cat){
   return '<div class="exp-icon" style="background:' + c.color + '22" aria-hidden="true">' + c.icon + '</div>';
 }
 function expenseRowHTML(e, showDay){
-  var bal = expBalance(e), paid = expPaidAmt(e), actual = ExpenseModule.isActual(e);
+  var bal = expBalance(e);
   var bits = [e.cat];
   if (showDay) bits.push(e.day);
-  bits.push(actual ? (STATUS_LABEL[e.status] || e.status) : '待付預計（未計入總計）');
-  if (e.chargeDate) bits.push('付尾款／扣款 ' + chargeText(e));
-  if (paid > 0) bits.push('已付 ' + curLabel(e.cur) + fmt(paid));
-  if (bal > 0) bits.push('尚欠 ' + curLabel(e.cur) + fmt(bal));
-  if (paid > (Number(e.amt) || 0)) bits.push('多付 ' + curLabel(e.cur) + fmt(paid - e.amt) + '（如銀行手續費）');
-  if (e.payer) bits.push(e.payer + ' 付款' + (e.splitWith && e.splitWith.length ? '・分攤：' + e.splitWith.join('、') : ''));
-  if (e.note) bits.push(e.note);
+  bits.push(bal > 0 ? '未付' : '已付');
   var amtLine = e.cur === 'THB'
     ? 'THB ' + fmt(e.amt) + '<span class="conv-amt">NT$' + fmt(ExpenseModule.amtNTD(e, store.rate)) + '</span>'
     : 'NT$' + fmt(e.amt);
-  var suspect = suspectReason(e);
   return '<div class="exp-row'+(e.spont ? ' spont' : '')+'">' + catIcon(e.cat)
     + '<div class="name">'+esc(e.item)
     + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
-    + (suspect ? '<span class="suspect-chip">疑似重複・'+esc(suspect)+'</span>' : '')
     + '<small>'+esc(bits.join('・'))+'</small></div>'
     + '<div><div class="amt '+(bal > 0 ? 'unpaid' : 'paid')+'">' + amtLine + '</div>'
     + '<div class="exp-actions">'
     + (bal > 0 ? '<button data-payoff="'+e.id+'">付清</button>' : '')
     + '<button data-edit="'+e.id+'">編輯</button><button class="del" data-del="'+e.id+'">刪除</button>'
-    + (suspect ? '<button class="suspect-del" data-suspect-del="'+e.id+'">刪除這筆疑似重複</button>' : '')
     + '</div></div></div>';
 }
 
@@ -1601,25 +1545,25 @@ function expenseFormHTML(fixedDay){
   }).join('');
   return '<h2 id="expFormTitle">新增一筆</h2><form class="exp-form" id="expForm">'
     + (fixedDay
-        ? '<div class="fixed-day">日期固定：'+fixedDay+'（這一天），不用自己選</div>'
+        ? '<div class="fixed-day">'+fixedDay+'</div>'
         : '<label>日期<select id="fDay">'+dayOpts+'</select></label>')
     + '<label>項目<input id="fItem" required placeholder="例如：晚餐、按摩、Grab、訂房"></label>'
-    + '<div class="exp-grid"><label>總金額（只算一次）<input id="fAmt" type="number" min="0" step="any" required placeholder="0"></label>'
+    + '<div class="exp-grid"><label>總金額<input id="fAmt" type="number" min="0" step="any" required placeholder="0"></label>'
     + '<label>幣別<select id="fCur"><option value="THB">THB 泰銖</option><option value="NTD">NT$ 台幣</option></select></label></div>'
-    + '<div class="exp-grid"><label>匯率（1 THB = NT$，存進這筆）<input id="fRate" type="number" min="0" step="any" value="'+store.rate+'"></label>'
-    + '<label>換算 NT$（結算金額）<input id="fConverted" type="number" min="0" step="any" placeholder="自動換算"></label></div>'
-    + '<div class="exp-grid"><label>誰付款<select id="fPayer">'+payerOpts+'</select></label>'
+    + '<div class="exp-grid"><label>匯率 1 THB = NT$<input id="fRate" type="number" min="0" step="any" value="'+store.rate+'"></label>'
+    + '<label>換算 NT$<input id="fConverted" type="number" min="0" step="any" placeholder="自動換算"></label></div>'
+    + '<div class="exp-grid"><label>付款人<select id="fPayer">'+payerOpts+'</select></label>'
     + '<label>新增成員<div class="member-add"><input id="fNewMember" placeholder="名字"><button type="button" id="fAddMember">加入</button></div></label></div>'
-    + '<label>幫誰付／分攤給誰（勾選多人均分）<span class="split-checks" id="fSplitWrap">'+splitChecks+'</span></label>'
+    + '<label>分攤<span class="split-checks" id="fSplitWrap">'+splitChecks+'</span></label>'
     + '<div class="exp-grid"><label>分類<select id="fCat">'+catOpts+'</select></label>'
-    + '<label>狀態<select id="fStatus"><option value="paid">已付清</option><option value="partial">已付訂金／部分付款</option><option value="unpaid">未付（計入總計）</option><option value="planned">待付預計（未計入總計）</option></select></label></div>'
-    + '<div class="exp-grid"><label>第一筆付款／訂金（沒有填 0）<input id="fPay1" type="number" min="0" step="any" value="0"></label>'
+    + '<label>狀態<select id="fStatus"><option value="paid">已付</option><option value="partial">部分付款</option><option value="unpaid">未付</option><option value="planned">待付</option></select></label></div>'
+    + '<div class="exp-grid"><label>第一筆付款<input id="fPay1" type="number" min="0" step="any" value="0"></label>'
     + '<label>第一筆付款方式<select id="fPay1Method">'+methodOpts('cash')+'</select></label></div>'
-    + '<div class="exp-grid"><label>第二筆付款／尾款（沒有填 0）<input id="fPay2" type="number" min="0" step="any" value="0"></label>'
+    + '<div class="exp-grid"><label>第二筆付款<input id="fPay2" type="number" min="0" step="any" value="0"></label>'
     + '<label>第二筆付款方式<select id="fPay2Method">'+methodOpts('cash')+'</select></label></div>'
-    + '<div class="exp-grid"><label>扣款日／付尾款日（可不填）<input id="fCharge" type="date"></label>'
-    + '<label>備註（可不填）<input id="fNote" placeholder="例如：含公園費現金"></label></div>'
-    + '<label class="spont-toggle"><input type="checkbox" id="fSpont"><span>臨時決定／不在預定內的花費（紫色標示）</span></label>'
+    + '<div class="exp-grid"><label>付款日期<input id="fCharge" type="date"></label>'
+    + '<label>備註（可不填）<input id="fNote" placeholder=""></label></div>'
+    + '<label class="spont-toggle"><input type="checkbox" id="fSpont"><span>臨時花費</span></label>'
     + '<p class="balance-hint" id="fBalanceHint"></p>'
     + '<button class="exp-submit" type="submit" id="expSubmit">加入記帳</button>'
     + '<button class="exp-cancel" type="button" id="expCancel">取消編輯</button>'
@@ -1628,13 +1572,13 @@ function expenseFormHTML(fixedDay){
 
 function dayExpenseHTML(day){
   var rows = store.expenses.filter(function(e){ return e.day === day.date; });
-  var h = '<section class="day-sec" id="dayExpSec"><h2>今天記帳（'+day.date+'）'
-        + '<span class="hint">日期自動固定這天・總表在最後「記帳」分頁</span></h2>';
+  var h = '<section class="day-sec" id="dayExpSec"><h2>今天記帳'
+        + '</h2>';
   if (rows.length) {
-    h += '<p class="exp-sub">今天小計 ' + daySubtotalText(rows) + '</p><div class="cost-list">'
+    h += '<p class="exp-sub">小計 ' + daySubtotalText(rows) + '</p><div class="cost-list">'
        + rows.map(function(e){ return expenseRowHTML(e, false); }).join('') + '</div>';
   } else {
-    h += '<div class="exp-empty">今天還沒有記帳，在下面新增一筆。</div>';
+    h += '<div class="exp-empty">還沒有紀錄</div>';
   }
   h += '<section class="cost-sec">' + expenseFormHTML(day.date) + '</section></section>';
   return h;
@@ -1662,10 +1606,7 @@ function bindExpenseUI(fixedDay){
     var paid = status === 'paid' && paidFromForm() === 0 ? amt : paidFromForm();
     var bal = Math.max(0, amt - paid);
     document.getElementById('fBalanceHint').textContent = amt > 0
-      ? '總額只算一次・已付 ' + curLabel(cur) + fmt(paid) + '・尚欠 ' + curLabel(cur) + fmt(bal)
-        + (paid > amt ? '・多付 ' + curLabel(cur) + fmt(paid - amt) + '（如銀行手續費，不重複計入總額）' : '')
-        + (status === 'planned' && paid === 0 ? '・待付預計不計入總計' : '')
-      : '';
+      ? '已付 ' + curLabel(cur) + fmt(paid) + '・尚欠 ' + curLabel(cur) + fmt(bal) : '';
   }
   ['fAmt','fPay1','fPay2','fStatus','fCur'].forEach(function(id){
     document.getElementById(id).oninput = updateHint;
@@ -1704,7 +1645,7 @@ function bindExpenseUI(fixedDay){
       var bal = expBalance(e);
       if (bal > 0) {
         e.payments = e.payments || [];
-        e.payments.push({amt:bal, cur:e.cur, method:'cash', date:'', note:'付清尾款'});
+        e.payments.push({amt:bal, cur:e.cur, method:'cash', date:'', note:''});
       }
       e.planned = false;
       ExpenseModule.refreshStatus(e);
@@ -1716,16 +1657,6 @@ function bindExpenseUI(fixedDay){
       if (!confirm('刪除這一筆記帳？')) return;
       store.expenses = store.expenses.filter(function(x){ return x.id !== b.getAttribute('data-del'); });
       if (editingId === b.getAttribute('data-del')) editingId = null;
-      saveStore(); refreshExpenseView();
-    };
-  });
-  main.querySelectorAll('[data-suspect-del]').forEach(function(b){
-    b.onclick = function(){
-      var e = store.expenses.filter(function(x){ return x.id === b.getAttribute('data-suspect-del'); })[0];
-      if (!e) return;
-      if (!confirm('刪除疑似重複的「'+e.item+'」（'+curLabel(e.cur)+fmt(e.amt)+'）？其他紀錄不會受影響。')) return;
-      store.expenses = store.expenses.filter(function(x){ return x.id !== e.id; });
-      if (editingId === e.id) editingId = null;
       saveStore(); refreshExpenseView();
     };
   });
@@ -1776,8 +1707,8 @@ function bindExpenseUI(fixedDay){
     var payments = [];
     var p1 = parseFloat(document.getElementById('fPay1').value) || 0;
     var p2 = parseFloat(document.getElementById('fPay2').value) || 0;
-    if (p1 > 0) payments.push({amt:p1, cur:cur, method:document.getElementById('fPay1Method').value, date:'', note:'訂金／第一筆付款'});
-    if (p2 > 0) payments.push({amt:p2, cur:cur, method:document.getElementById('fPay2Method').value, date:'', note:'尾款／第二筆付款'});
+    if (p1 > 0) payments.push({amt:p1, cur:cur, method:document.getElementById('fPay1Method').value, date:'', note:''});
+    if (p2 > 0) payments.push({amt:p2, cur:cur, method:document.getElementById('fPay2Method').value, date:'', note:''});
     if (status === 'paid' && !payments.length && amt > 0) {
       payments.push({amt:amt, cur:cur, method:document.getElementById('fPay1Method').value, date:'', note:'付清'});
     }
@@ -1799,8 +1730,7 @@ function bindExpenseUI(fixedDay){
     if (!data.item) return;
     data.id = editingId || 'e' + Date.now();
     var dups = ExpenseModule.findDuplicates(store.expenses, data);
-    if (dups.length && !confirm('可能重複記帳：同日期已有「' + dups[0].item + '」'
-        + curLabel(dups[0].cur) + fmt(dups[0].amt) + '。還是要存嗎？')) return;
+    if (dups.length && !confirm('同日已有相同金額的「' + dups[0].item + '」，還是要存嗎？')) return;
     ExpenseModule.refreshStatus(data);
     if (editingId) {
       store.expenses = store.expenses.map(function(e){
@@ -1827,11 +1757,6 @@ function bindExpenseUI(fixedDay){
    This dataset is her Lightsplit record + late card charges, reconciled:
    total NT$39,998.73 at 0.97 (Tee Pak Dee locked at its actual card rate
    3808/3900), cash spent THB 10,200.75 of THB 12,120 exchanged. */
-function suspectReason(e){
-  if (/估計|estimate|minivan/i.test(String(e.item || ''))) return '估計項目';
-  if (ExpenseModule.findDuplicates(store.expenses, e).length) return '與同日同金額項目重複';
-  return '';
-}
 function reconExp(id, day, item, amt, cur, cat, method, note, payments, rate){
   return { id:id, day:day, item:item, amt:amt, cur:cur, cat:cat,
     rate: rate || 0.97, payer:'我', splitWith:['我'], split:['我'],
@@ -1845,11 +1770,11 @@ var RECONCILED_EXPENSES = [
   reconExp('r4','出發前','GoPro 租借',1400,'NTD','行程活動','card'),
   reconExp('r5','出發前','eSIM',151,'NTD','其他','card'),
   reconExp('r6','12/20','Bolt airport to resort',420,'THB','交通','cash'),
-  reconExp('r7','12/20','Stay in Phuket（Tee Pak Dee）',3900,'THB','住宿','card','刷卡 NT$3,808',null,3808/3900),
-  reconExp('r8','12/21','Par fee to Phi Phi',400,'THB','行程活動','cash','公園費現金'),
+  reconExp('r7','12/20','Stay in Phuket（Tee Pak Dee）',3900,'THB','住宿','card','',null,3808/3900),
+  reconExp('r8','12/21','Par fee to Phi Phi',400,'THB','行程活動','cash'),
   reconExp('r9','12/21','宵夜 mango sticky rice',120,'THB','餐飲','cash'),
   reconExp('r10','12/21','Restaurant Phuket',218,'THB','餐飲','cash'),
-  reconExp('r11','12/22','James Bond Park fee',300,'THB','行程活動','cash','公園費現金'),
+  reconExp('r11','12/22','James Bond Park fee',300,'THB','行程活動','cash'),
   reconExp('r12','12/22','Tips for boat',200,'THB','行程活動','cash'),
   reconExp('r13','12/22','晚餐打拋+泰奶',115,'THB','餐飲','cash'),
   reconExp('r14','12/22','芒果糯米飯宵夜',99,'THB','餐飲','cash'),
@@ -1861,8 +1786,8 @@ var RECONCILED_EXPENSES = [
   reconExp('r20','12/23','Thai coffee',30,'THB','餐飲','cash'),
   reconExp('r21','12/23','晚餐香蕉煎餅',60,'THB','餐飲','cash'),
   reconExp('r22','12/23','宵夜711',49,'THB','餐飲','cash'),
-  reconExp('r23','12/23','Mae Pon Guesthouse',480,'NTD','住宿','card','Booking.com 已扣款'),
-  reconExp('r24','12/24','sea dragon Round trip',400,'THB','交通','cash','去試裝備來回車資'),
+  reconExp('r23','12/23','Mae Pon Guesthouse',480,'NTD','住宿','card'),
+  reconExp('r24','12/24','sea dragon Round trip',400,'THB','交通','cash'),
   reconExp('r25','12/24','711亂買',233,'THB','購物','cash'),
   reconExp('r26','12/24','按摩',350,'THB','按摩美容','cash'),
   reconExp('r27','12/24','Valhalla coffee',454.75,'THB','餐飲','cash'),
@@ -1870,11 +1795,11 @@ var RECONCILED_EXPENSES = [
   reconExp('r29','12/24','髮膜',24,'THB','購物','cash'),
   reconExp('r30','12/24','DKaYa Hostel',683,'NTD','住宿','card'),
   reconExp('r31','12/25','Koh Bon diving trip',6850,'THB','行程活動','cash',
-    '訂金 Wise THB 2,000（店家認列 1,800，差額 THB 200 為銀行扣費）＋尾款現金 THB 5,050',
-    [{amt:2000,cur:'THB',method:'wise',date:'',note:'訂金（Wise 匯出）'},
-     {amt:5050,cur:'THB',method:'cash',date:'',note:'尾款＋公園費現金'}]),
+    '',
+    [{amt:2000,cur:'THB',method:'wise',date:'',note:''},
+     {amt:5050,cur:'THB',method:'cash',date:'',note:''}]),
   reconExp('r32','12/25','7-11 Nangthong',199,'NTD','購物','card'),
-  reconExp('r33','12/26','To airport',377,'NTD','交通','card','12Go 機場接送'),
+  reconExp('r33','12/26','To airport',377,'NTD','交通','card'),
   reconExp('r34','12/26','Memories Surf House',403,'NTD','餐飲','card'),
   reconExp('r35','12/26','普吉機場 7-11',238,'NTD','購物','card'),
   reconExp('r36','12/26','King Power 免稅店',440,'NTD','購物','card')
@@ -1885,67 +1810,32 @@ function reconciledExpenses(){
     return ExpenseModule.refreshStatus(out);
   });
 }
-function downloadExpensesBackup(){
-  var text = ExpenseModule.exportJSON(store);
-  try {
-    var blob = new Blob([text], {type:'application/json'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'phuket-2026-expenses-backup-before-reset.json';
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
-  } catch(e){}
-  return text;
-}
-/* Replaces ONLY the expense list. Journal/checklist/visited/itinEdits/
-   actual/notes/members are untouched. Backup downloads first. */
-function applyReconciledReset(){
-  var backup = downloadExpensesBackup();
+/* One-time data update (expVer 4): install the reconciled expense list by
+   default so the total is correct without any user action. The previous
+   list is stashed in store.expensesBackup (never rendered). All other
+   store fields are preserved. Runs once; later edits are never overwritten. */
+if (store.expVer !== 4) {
+  if (!store.expensesBackup) store.expensesBackup = store.expenses;
   store.expenses = reconciledExpenses();
   store.rate = 0.97;
   store.cashWallet = { exchangedTWD:12000, receivedTHB:12120 };
   if (!store.members || !store.members.length) store.members = ['我'];
-  store.reconciledAt = new Date().toISOString();
-  editingId = null;
+  store.expVer = 4;
   saveStore();
-  return backup;
-}
-
-function duplicateWarnings(){
-  var seen = {}, warns = [];
-  store.expenses.forEach(function(e){
-    ExpenseModule.findDuplicates(store.expenses, e).forEach(function(d){
-      var key = [e.id, d.id].sort().join('|');
-      if (!seen[key]) { seen[key] = 1; warns.push(e.day + '「' + e.item + '」與「' + d.item + '」同金額 ' + curLabel(e.cur) + fmt(e.amt)); }
-    });
-  });
-  return warns;
 }
 
 function renderExpenses(){
   current = -3;
-  var h = '<div class="day-head"><h2>記帳總表</h2><div class="sub">一筆花費只算一次，訂金和尾款是付款紀錄；待付預計不計入總計。資料存在這支手機、離線也能記</div>' + legendHTML() + '</div>';
-  var warns = duplicateWarnings();
-  if (warns.length) {
-    h += '<div class="dup-warn"><b>可能重複記帳，請檢查（不會自動刪除）：</b><br>' + warns.map(esc).join('<br>') + '</div>';
-  }
-  var curTotal = ExpenseModule.stats(store).totalNTD;
-  h += '<div class="recon-box"><b>總額不對？</b>舊清單裡估計和預填項目跟實際花費重複計算，'
-     + '目前顯示 NT$' + fmt(curTotal) + '。用妳原本記帳 app 對帳後的清單重置，'
-     + '總計會變成約 <b>NT$39,999</b>（含 12/25–26 最後幾筆刷卡）。'
-     + '只換記帳清單，心情雜記、打包勾選、已去標記、行程編輯都保留；'
-     + '重置前會先自動下載目前記帳的 JSON 備份。'
-     + '<button class="recon-btn" id="reconResetBtn" type="button">用對帳版清單重置記帳（總計約 NT$39,999）</button></div>';
+  var h = '<div class="day-head"><h2>記帳</h2></div>';
   h += ExpenseModule.statsHTML(store);
-  h += '<section class="cost-sec"><h2>現金錢包設定<span class="hint">換匯金額可修改</span></h2>'
+  h += '<section class="cost-sec"><h2>現金與匯率</h2>'
      + '<div class="wallet-grid">'
      + '<label>換出 NT$<input id="walletTWD" type="number" min="0" step="any" value="' + (store.cashWallet.exchangedTWD || 0) + '"></label>'
      + '<label>拿到 THB<input id="walletTHB" type="number" min="0" step="any" value="' + (store.cashWallet.receivedTHB || 0) + '"></label>'
      + '</div>'
-     + '<div class="rate-row"><span>新記帳預設匯率 1 THB = NT$</span><input id="rateInput" type="number" step="0.01" min="0" value="'+store.rate+'">'
-     + '<span>每筆匯率在輸入時鎖定，改這裡不重算舊帳</span></div>'
-     + '<div class="exp-tools"><button id="expExport" type="button">匯出記帳 JSON</button>'
-     + '<label>匯入 JSON<input id="expImport" type="file" accept="application/json,.json"></label></div>'
+     + '<div class="rate-row"><span>匯率 1 THB = NT$</span><input id="rateInput" type="number" step="0.01" min="0" value="'+store.rate+'"></div>'
+     + '<div class="exp-tools"><button id="expExport" type="button">匯出</button>'
+     + '<label>匯入<input id="expImport" type="file" accept="application/json,.json"></label></div>'
      + '</section>';
 
   var due = store.expenses.filter(function(e){ return expBalance(e) > 0; }).sort(function(a, b){
@@ -1954,23 +1844,16 @@ function renderExpenses(){
     if (!b.chargeDate) return -1;
     return a.chargeDate < b.chargeDate ? -1 : 1;
   });
-  h += '<section class="cost-sec"><h2>待付／尚欠<span class="hint">依扣款日排序</span></h2>';
   if (due.length) {
-    h += '<div class="cost-list">' + due.map(function(e){
+    h += '<section class="cost-sec"><h2>待付</h2><div class="cost-list">' + due.map(function(e){
       return '<div class="exp-row'+(e.spont ? ' spont' : '')+'">' + catIcon(e.cat)
         + '<div class="name">'+esc(e.item)
-        + (e.spont ? '<span class="spont-chip">臨時</span>' : '')
-        + '<small>'+esc(e.day+'・'+e.cat+'・'+(ExpenseModule.isActual(e) ? (STATUS_LABEL[e.status] || e.status) : '待付預計（未計入總計）')
-        + (expPaidAmt(e) > 0 ? '・已付 '+fmt(expPaidAmt(e))+'／總額 '+fmt(e.amt) : ''))+'</small></div>'
-        + '<div><div class="due-amt">尚欠 '+curLabel(e.cur)+fmt(expBalance(e))
-        + '<small>'+(e.chargeDate ? chargeText(e)+' 扣款／付尾款' : '扣款日未定，可編輯設定')+'</small></div>'
+        + '<small>'+esc(e.day+'・'+e.cat)+'</small></div>'
+        + '<div><div class="due-amt">'+curLabel(e.cur)+fmt(expBalance(e))+'</div>'
         + '<div class="exp-actions"><button data-payoff="'+e.id+'">付清</button>'
         + '<button data-edit="'+e.id+'">編輯</button></div></div></div>';
-    }).join('') + '</div>';
-  } else {
-    h += '<div class="exp-empty">全部付清了，沒有待付項目。</div>';
+    }).join('') + '</div></section>';
   }
-  h += '</section>';
 
   h += '<div class="exp-view" role="group" aria-label="記帳分組方式">'
      + '<button id="viewDay" aria-pressed="'+(store.expView === 'day')+'">依日期</button>'
@@ -1990,7 +1873,7 @@ function renderExpenses(){
 
   h += '<section class="cost-sec">' + expenseFormHTML(null) + '</section>'
      + '<div class="day-nav"><button id="prevBtn">← 回費用總覽</button><button id="nextBtn" class="primary">回 12/20 行程 →</button></div>'
-     + '<footer>記帳資料存在這支手機的瀏覽器裡・離線可看</footer>';
+     + '';
   main.innerHTML = h;
   syncTabs();
   document.getElementById('rateInput').onchange = function(ev){
@@ -2017,7 +1900,7 @@ function renderExpenses(){
   document.getElementById('expImport').onchange = function(ev){
     var file = ev.target.files && ev.target.files[0];
     if (!file) return;
-    if (!confirm('匯入會取代目前手機上的記帳與行程紀錄，確定嗎？建議先匯出備份。')) return;
+    if (!confirm('匯入會取代目前紀錄，確定嗎？')) return;
     var reader = new FileReader();
     reader.onload = function(){
       try {
@@ -2025,15 +1908,9 @@ function renderExpenses(){
         store.expenses.forEach(function(e){ if (!e.splitWith) e.splitWith = (e.split || []).slice(); });
         if (!store.members || !store.members.length) store.members = ['我'];
         saveStore(); renderExpenses();
-      } catch(err) { alert('匯入失敗：檔案不是有效的記帳 JSON'); }
+      } catch(err) { alert('匯入失敗'); }
     };
     reader.readAsText(file);
-  };
-  document.getElementById('reconResetBtn').onclick = function(){
-    if (!confirm('用對帳版清單重置記帳？\n\n只會取代記帳清單（總計約 NT$39,999），心情雜記、打包勾選、已去標記、行程編輯都不會被刪。\n重置前會先自動下載目前記帳的 JSON 備份。')) return;
-    applyReconciledReset();
-    renderExpenses();
-    alert('重置完成，總計約 NT$39,999。備份 JSON 已下載。');
   };
   document.getElementById('viewDay').onclick = function(){ store.expView = 'day'; saveStore(); renderExpenses(); };
   document.getElementById('viewCat').onclick = function(){ store.expView = 'cat'; saveStore(); renderExpenses(); };
@@ -2069,18 +1946,17 @@ function renderCosts(){
   var h = cs.head + cs.sections.map(function(sec, i){
     var edited = store.costsEdits['sec' + i] != null;
     return '<div class="cost-edit-wrap">' + costSectionHTML(i)
-      + '<div class="cost-edit-bar"><button class="cost-edit-btn" data-cost-edit="' + i + '">編輯這一區</button>'
-      + (edited ? '<span class="itin-edited">已修改</span><button class="cost-edit-btn" data-cost-restore="' + i + '">還原預設</button>' : '')
-      + '</div>'
+      + '<div class="cost-edit-bar"><button class="cost-edit-btn" data-cost-edit="' + i + '">編輯</button></div>'
       + '<div class="cost-edit-box" id="costEditBox' + i + '" style="display:none">'
-      + '<p class="hint">直接改文字就好，&lt;...&gt; 標籤不要刪；存好後存在這支手機，重新整理還在。</p>'
       + '<textarea id="costEditText' + i + '" rows="10"></textarea>'
       + '<div class="cost-edit-bar"><button class="cost-edit-btn primary" data-cost-save="' + i + '">存好</button>'
-      + '<button class="cost-edit-btn" data-cost-cancel="' + i + '">取消</button></div></div></div>';
+      + '<button class="cost-edit-btn" data-cost-cancel="' + i + '">取消</button>'
+      + (edited ? '<button class="cost-edit-btn" data-cost-restore="' + i + '">還原</button>' : '')
+      + '</div></div></div>';
   }).join('')
     + '<div class="day-nav"><button id="prevBtn">← 回 12/26 行程</button>'
     + '<button id="nextBtn" class="primary">去記帳 →</button></div>'
-    + '<footer>行程資料更新：2026/12/19・離線可看</footer>';
+    + '';
   main.innerHTML = h;
   main.querySelectorAll('[data-cost-edit]').forEach(function(b){
     b.onclick = function(){
@@ -2104,7 +1980,7 @@ function renderCosts(){
   });
   main.querySelectorAll('[data-cost-restore]').forEach(function(b){
     b.onclick = function(){
-      if (!confirm('還原這一區為預設內容？妳改的文字會被刪掉。')) return;
+      if (!confirm('還原這一區？')) return;
       restoreCostsEdit(Number(b.getAttribute('data-cost-restore')));
       renderCosts();
     };
