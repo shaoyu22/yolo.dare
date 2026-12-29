@@ -415,6 +415,89 @@
   .mood-row button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:800}
   .itin-edit-btn{margin-top:10px;margin-left:8px;appearance:none;font:inherit;font-size:14.5px;font-weight:800;border-radius:999px;min-height:42px;padding:8px 16px;cursor:pointer;background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
   .itin-edited{color:var(--coral);font-size:13px;font-weight:800}
+
+  /* ---------- RWD: mobile-first layout (final4) ---------- */
+  html,body{max-width:100%;overflow-x:hidden}
+  img,video,svg{max-width:100%;height:auto}
+  body{font-size:16px}
+  .wrap,header .inner,nav.tabs .grid{width:100%;max-width:720px;margin-left:auto;margin-right:auto}
+  .wrap{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  header{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  header h1{font-size:clamp(23px,6vw,30px);line-height:1.25}
+  .day-head h2{font-size:clamp(21px,5.5vw,26px)}
+  .stop h3{font-size:clamp(17px,4.6vw,19px)}
+  /* tab bar: swipeable strip on phone, grid on wider screens */
+  nav.tabs{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  nav.tabs .grid{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav.tabs .grid::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;min-width:68px;min-height:56px;scroll-snap-align:start}
+  /* stacking grids on phone */
+  .exp-grid,.wallet-grid,.exp-total{grid-template-columns:1fr}
+  .envelopes{grid-template-columns:1fr}
+  .env{display:flex;justify-content:space-between;align-items:center;padding:11px 15px}
+  .env .a{margin-top:0}
+  .leg-opts{grid-template-columns:1fr}
+  .day-nav{flex-direction:column}
+  .day-nav button{width:100%}
+  .exp-view{flex-wrap:wrap}
+  .exp-view button{min-width:0}
+  /* expense rows wrap instead of squeezing */
+  .exp-row{flex-wrap:wrap}
+  .exp-row .name{flex:1 1 55%;min-width:0;overflow-wrap:anywhere}
+  .exp-row .amt{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+  .cost-row,.walk-list li,.settle-row{flex-wrap:wrap}
+  .cost-row .amt,.walk-list .dist{white-space:normal;text-align:right}
+  .tt .when,.amenity .when,.spot-list .when{float:none;display:block;margin:0 0 2px}
+  .rate-row input{flex:1 1 90px;min-width:0}
+  .member-add input{min-width:0}
+  /* touch targets >= 44px */
+  .copy-btn,.visited-btn,.itin-edit-btn,.map-btn{min-height:44px}
+  .exp-actions button,.mini-actions button,.cost-edit-btn,.journal-card .j-del,
+  .mood-row button,.exp-tools button,.exp-tools label{min-height:44px}
+  .split-checks label{min-height:44px}
+  .pack-item{min-height:48px}
+  .pack-edit,.pack-del{min-height:44px;min-width:44px}
+  /* pie chart + legend */
+  .pie-wrap{display:grid;grid-template-columns:1fr;gap:14px;align-items:center;margin:14px 0 4px}
+  .pie-figure{margin:0;display:flex;justify-content:center}
+  .pie-chart{width:min(260px,78vw);height:auto;display:block}
+  .pie-center-n{font-size:13px;font-weight:700;fill:var(--muted)}
+  .pie-center-a{font-size:17px;font-weight:800;fill:var(--ink)}
+  .pie-legend{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .pie-legend-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;font-size:15px}
+  .pie-legend-row:nth-child(odd){background:var(--teal-soft)}
+  .pie-swatch{flex:0 0 16px;width:16px;height:16px;border-radius:5px}
+  .pie-legend-name{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+  .pie-legend-amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pie-legend-pct{flex:0 0 52px;text-align:right;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  @media (min-width:480px){
+    .exp-grid,.wallet-grid{grid-template-columns:1fr 1fr}
+    .envelopes{grid-template-columns:repeat(3,1fr)}
+    .env{display:block;text-align:center;padding:11px 8px}
+    .env .a{margin-top:2px}
+    .day-nav{flex-direction:row}
+    .tt .when,.amenity .when,.spot-list .when{float:right;margin:0 0 0 10px}
+  }
+  @media (min-width:640px){
+    body{font-size:17px}
+    nav.tabs .grid{display:grid;grid-template-columns:repeat(5,1fr);overflow:visible;padding-bottom:0}
+    .tab{min-width:0}
+    .leg-opts{grid-template-columns:1fr 1fr}
+    .pie-wrap{grid-template-columns:minmax(220px,300px) 1fr;gap:22px}
+    .pie-chart{width:min(300px,100%)}
+  }
+  @media (min-width:900px){
+    .wrap,header .inner,nav.tabs .grid{max-width:960px}
+    nav.tabs .grid{grid-template-columns:repeat(10,1fr)}
+    .tab .d{font-size:16px}
+    .tab .w{font-size:12px}
+    .pie-wrap{grid-template-columns:320px 1fr}
+    .day-facts .fact{flex:1 1 300px}
+  }
+  @media (min-width:1200px){
+    .wrap,header .inner,nav.tabs .grid{max-width:1080px}
+  }
 </style>
 </head>
 <body>
@@ -650,16 +733,47 @@
       + '<small>' + esc(c.name + '・' + (bal > 0 ? '未付' : '已付')) + '</small></div>'
       + '<div class="amt">' + orig + 'NT$' + fmt(amtNTD(e, store.rate)) + '</div></div>';
   }
+
+  /* ---- category pie (donut) chart: inline SVG, offline, live data ---- */
+  function pieChartHTML(s) {
+    if (!s || !s.totalNTD || !s.byCat.length) {
+      return '<div class="exp-empty">還沒有花費紀錄</div>';
+    }
+    var R = 70, C = 2 * Math.PI * R, acc = 0;
+    var slices = s.byCat.map(function (c) {
+      var frac = s.totalNTD > 0 ? c.totalNTD / s.totalNTD : 0;
+      var len = frac * C;
+      var seg = '<circle class="pie-slice" data-cat="' + esc(c.name) + '" data-pct="'
+        + (frac * 100).toFixed(2) + '" cx="90" cy="90" r="' + R + '" fill="none"'
+        + ' stroke="' + c.color + '" stroke-width="34"'
+        + ' stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '"'
+        + ' stroke-dashoffset="' + (-acc).toFixed(2) + '">'
+        + '<title>' + esc(c.name) + ' NT$' + fmt(c.totalNTD) + ' · ' + c.pct.toFixed(1) + '%</title></circle>';
+      acc += len;
+      return seg;
+    }).join('');
+    var legend = s.byCat.map(function (c) {
+      return '<li class="pie-legend-row"><span class="pie-swatch" style="background:' + c.color + '"></span>'
+        + '<span class="pie-legend-name">' + c.icon + ' ' + esc(c.name) + '</span>'
+        + '<span class="pie-legend-amt">NT$' + fmt(c.totalNTD) + '</span>'
+        + '<span class="pie-legend-pct">' + c.pct.toFixed(1) + '%</span></li>';
+    }).join('');
+    return '<div class="pie-wrap">'
+      + '<figure class="pie-figure"><svg class="pie-chart" viewBox="0 0 180 180" role="img"'
+      + ' aria-label="花費分類比例圓餅圖，總花費 NT$' + fmt(s.totalNTD) + '">'
+      + '<g transform="rotate(-90 90 90)">' + slices + '</g>'
+      + '<text class="pie-center-n" x="90" y="84" text-anchor="middle">總花費</text>'
+      + '<text class="pie-center-a" x="90" y="106" text-anchor="middle">NT$' + fmt(s.totalNTD) + '</text>'
+      + '</svg></figure>'
+      + '<ul class="pie-legend">' + legend + '</ul></div>';
+  }
+
   function statsHTML(store) {
     var s = stats(store), w = cashWallet(store), su = settleUp(store);
     var h = '<section class="cost-sec"><h2>花費統計</h2>'
       + '<div class="exp-total"><div class="box"><div class="n">總花費</div>'
       + '<div class="a">NT$' + fmt(s.totalNTD) + '</div><small>' + s.count + ' 筆</small></div></div>';
-    s.byCat.forEach(function (c) {
-      h += '<div class="cat-bar"><div class="cat-bar-head"><span>' + c.icon + ' ' + c.name + '</span>'
-        + '<span><b>NT$' + fmt(c.totalNTD) + '</b> · ' + c.pct.toFixed(1) + '%</span></div>'
-        + '<div class="cat-bar-track"><div class="cat-bar-fill" style="width:' + c.pct + '%;background:' + c.color + '"></div></div></div>';
-    });
+    h += pieChartHTML(s);
     h += '<h3>每日花費</h3>' + Object.keys(s.byDay).map(function (d) {
       return '<div class="exp-row"><div class="name">' + esc(d) + '</div><div class="amt">NT$' + fmt(s.byDay[d]) + '</div></div>';
     }).join('');
@@ -701,7 +815,7 @@
     saveStore: saveStore, amtNTD: amtNTD, paidAmt: paidAmt, balance: balance,
     isActual: isActual, refreshStatus: refreshStatus, findDuplicates: findDuplicates,
     stats: stats, cashWallet: cashWallet, settleUp: settleUp,
-    expenseRowHTML: expenseRowHTML, statsHTML: statsHTML, listHTML: listHTML,
+    expenseRowHTML: expenseRowHTML, statsHTML: statsHTML, pieChartHTML: pieChartHTML, listHTML: listHTML,
     exportJSON: exportJSON, importJSON: importJSON, fmt: fmt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ExpenseModule = api;
