@@ -8,74 +8,107 @@
 <title>金色記憶球儲存站 — The Golden Memory Archive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- 手寫感標題字：英文 Caveat、中文 Zhi Mang Xing；內文維持柔和好讀的 Noto Sans TC -->
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Zhi+Mang+Xing&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#faf6ef; --card:#fffdf8; --ink:#3d3428; --muted:#8a7a66;
     --sand:#e9dcc3; --orange:#d97b3f; --orange-soft:#fbeedd;
     --yellow:#d9a441; --blue:#5b7f95; --blue-deep:#46677c; --blue-soft:#e8eef0;
     --line:#e6dccb; --shadow:0 4px 18px rgba(122,96,64,.12);
+    --hand:"Caveat","Zhi Mang Xing","PingFang TC",cursive;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
     font-size:16.5px;line-height:1.75;letter-spacing:.01em}
-  h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;font-weight:600;letter-spacing:.05em;margin:0}
+  h1,h2,h3{font-family:var(--hand);font-weight:600;letter-spacing:.02em;margin:0;line-height:1.25}
   a{color:inherit}
   .wrap{max-width:960px;margin:0 auto;padding:0 20px}
   @media (min-width:900px){.wrap{padding:0 32px}}
 
-  /* language toggle */
-  .lang-toggle{position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:50;
-    display:flex;background:rgba(255,253,248,.92);border:1px solid var(--line);border-radius:999px;
-    box-shadow:var(--shadow);overflow:hidden;backdrop-filter:blur(6px)}
-  .lang-toggle button{border:0;background:transparent;cursor:pointer;min-height:44px;padding:8px 18px;
-    font:inherit;font-size:14.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  /* ---------- sticky header: brand + tabs + IG + language ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(250,246,239,.94);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(8px);
+    padding-top:env(safe-area-inset-top)}
+  .topbar-in{max-width:1080px;margin:0 auto;padding:8px 16px 0;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand{border:0;background:transparent;cursor:pointer;font-family:var(--hand);
+    font-size:27px;font-weight:700;color:var(--ink);padding:2px 4px;min-height:44px;
+    display:inline-flex;align-items:center;gap:7px}
+  .brand .dot{color:var(--orange);font-size:19px}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .ig-link{display:inline-flex;align-items:center;min-height:44px;padding:6px 13px;
+    border:1.5px solid var(--blue);border-radius:999px;color:var(--blue-deep);
+    font-weight:700;font-size:14px;text-decoration:none;letter-spacing:.03em;background:var(--card)}
+  .lang-toggle{display:flex;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;overflow:hidden}
+  .lang-toggle button{border:0;background:transparent;cursor:pointer;min-height:44px;padding:8px 15px;
+    font:inherit;font-size:14px;font-weight:700;color:var(--muted)}
   .lang-toggle button[aria-pressed="true"]{background:var(--orange);color:#fff}
+  .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 0}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{border:0;background:transparent;cursor:pointer;white-space:nowrap;
+    font-family:var(--hand);font-size:23px;font-weight:600;color:var(--muted);
+    min-height:48px;padding:6px 16px 9px;border-bottom:3px solid transparent;border-radius:12px 12px 0 0}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button[aria-current="page"]{color:var(--orange);border-bottom-color:var(--orange)}
+  @media (min-width:760px){
+    .topbar-in{flex-wrap:nowrap;padding-bottom:0}
+    .tabs{order:2;margin:0 auto}
+    .top-actions{order:3;margin-left:0}
+    .brand{order:1}
+  }
+
+  /* views */
+  .view{display:none}
+  .view.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
   /* hero */
-  .hero{padding:72px 0 8px;text-align:center}
+  .hero{padding:44px 0 8px;text-align:center}
   .hero .kicker{font-size:12px;letter-spacing:.42em;color:var(--orange);font-weight:700}
-  .hero h1{font-size:clamp(32px,8vw,52px);margin-top:10px}
-  .hero .subtitle{font-family:"Noto Serif TC",serif;font-size:clamp(16px,4vw,19px);color:var(--blue-deep);
-    letter-spacing:.1em;margin:14px auto 0}
-  .hero .soul{color:var(--muted);font-style:italic;margin:10px auto 0;max-width:34em}
+  .hero h1{font-size:clamp(44px,11vw,72px);margin-top:8px}
+  .hero .subtitle{font-size:clamp(16px,4vw,19px);color:var(--blue-deep);
+    letter-spacing:.08em;margin:10px auto 0}
+  .hero .soul{font-family:var(--hand);font-size:clamp(24px,5.6vw,31px);color:var(--muted);margin:8px auto 0}
   /* ★ 換照片：把下面 .hero-photo 的 background 換成你的照片，
      例：background:url('images/hero.jpg') center/cover;（照片放 repo 的 images 資料夾） */
-  .hero-photo{margin:30px auto 0;max-width:820px;aspect-ratio:16/9;border-radius:26px;box-shadow:var(--shadow);
+  .hero-photo{margin:28px auto 0;max-width:820px;aspect-ratio:16/9;border-radius:26px;box-shadow:var(--shadow);
     background:
       radial-gradient(circle at 78% 22%, #f6d9a0 0 9%, transparent 10%),
       linear-gradient(165deg,#f3d9ae 0%,#e8a56b 42%,#5b7f95 100%);
     position:relative;overflow:hidden}
   .hero-photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;
     background:linear-gradient(180deg,transparent,rgba(70,103,124,.35))}
-  .hero-photo .caption{position:absolute;z-index:2;left:0;right:0;bottom:16px;color:#fff;
-    font-family:"Noto Serif TC",serif;letter-spacing:.14em;font-size:14px}
-  .hero .ig{display:inline-block;margin-top:22px;color:var(--blue-deep);font-weight:700;
-    text-decoration:none;letter-spacing:.06em;min-height:44px;line-height:44px}
+  .hero-photo .caption{position:absolute;z-index:2;left:0;right:0;bottom:14px;color:#fff;
+    font-family:var(--hand);font-size:24px;letter-spacing:.06em}
 
   /* sections */
-  section{padding:52px 0 4px}
-  .sec-head{text-align:center;margin-bottom:26px}
+  section{padding:44px 0 4px}
+  .sec-head{text-align:center;margin-bottom:24px}
   .sec-head .kicker{font-size:11.5px;letter-spacing:.4em;color:var(--blue);font-weight:700}
-  .sec-head h2{font-size:clamp(24px,5.4vw,32px);margin-top:6px}
-  .sec-head p{color:var(--muted);margin:8px auto 0;max-width:36em}
+  .sec-head h2{font-size:clamp(36px,8vw,48px);margin-top:2px}
+  .sec-head p{color:var(--muted);margin:6px auto 0;max-width:36em}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 24px;padding:0;list-style:none}
+  .tags li{background:var(--orange-soft);color:var(--blue-deep);border-radius:999px;
+    padding:5px 15px;font-size:14px;font-weight:700}
 
   /* about */
   .about{max-width:640px;margin:0 auto;text-align:center}
-  .about .avatar{width:92px;height:92px;margin:0 auto 16px;border-radius:50%;
+  .about .avatar{width:96px;height:96px;margin:0 auto 16px;border-radius:50%;
     background:linear-gradient(150deg,#f3d9ae,#d97b3f 70%,#5b7f95);
     display:flex;align-items:center;justify-content:center;color:#fff;
-    font-family:"Noto Serif TC",serif;font-size:30px;box-shadow:var(--shadow)}
+    font-family:var(--hand);font-size:40px;box-shadow:var(--shadow)}
   /* ★ 換頭像：把 .about .avatar 的 background 換成 background:url('images/avatar.jpg') center/cover; 並刪掉裡面的字 */
-  .quote{margin:34px auto 0;max-width:560px;padding:26px 28px;background:var(--orange-soft);
+  .quote{margin:32px auto 0;max-width:560px;padding:26px 28px;background:var(--orange-soft);
     border-radius:22px;position:relative}
   .quote::before{content:"✿";position:absolute;top:-14px;left:50%;transform:translateX(-50%);
     width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--orange);
     display:flex;align-items:center;justify-content:center;font-size:14px}
-  .quote p{font-family:"Noto Serif TC",serif;font-size:17.5px;line-height:1.8;margin:0}
-  .quote cite{display:block;margin-top:12px;color:var(--muted);font-size:13.5px;
+  .quote p{font-family:var(--hand);font-size:clamp(25px,6vw,30px);line-height:1.45;margin:0}
+  .quote cite{display:block;margin-top:10px;color:var(--muted);font-size:13.5px;
     letter-spacing:.18em;font-style:normal}
 
   /* trip cards */
@@ -84,140 +117,195 @@
   @media (min-width:900px){.cards{grid-template-columns:1fr 1fr 1fr}}
   .card{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);
     border-radius:22px;overflow:hidden;box-shadow:var(--shadow);transition:transform .18s ease}
-  .card:hover{transform:translateY(-3px)}
+  a.card:hover{transform:translateY(-3px)}
   .card .cover{aspect-ratio:16/10;position:relative}
-  .card .cover.phuket{background:linear-gradient(155deg,#f6d9a0 0%,#e8a56b 40%,#46677c 100%)}
-  .card .cover.soon{background:linear-gradient(155deg,#e9dcc3,#c9b48c 60%,#8a7a66)}
   .card .cover span{position:absolute;left:16px;bottom:12px;color:#fff;font-size:12.5px;letter-spacing:.24em;font-weight:700}
-  .card .body{padding:18px 20px 20px}
-  .card h3{font-size:20px}
+  .card .body{padding:16px 20px 20px}
+  .card h3{font-size:29px}
   .card .meta{color:var(--orange);font-size:13.5px;font-weight:700;letter-spacing:.06em;margin-top:2px}
   .card p{color:var(--muted);margin:8px 0 0;font-size:15px}
-  .card .more{display:inline-block;margin-top:12px;color:var(--blue-deep);font-weight:700;font-size:14.5px}
+  .card .more{display:inline-block;margin-top:10px;color:var(--blue-deep);font-weight:700;font-size:14.5px}
 
   /* template */
   .template-box{background:var(--card);border:1px solid var(--line);border-radius:26px;
     padding:28px 24px;box-shadow:var(--shadow)}
   @media (min-width:640px){.template-box{padding:36px 40px}}
-  .features{display:grid;gap:10px 26px;margin:20px 0 0;padding:0;list-style:none}
+  .features{display:grid;gap:10px 26px;margin:8px 0 0;padding:0;list-style:none}
   @media (min-width:640px){.features{grid-template-columns:1fr 1fr}}
-  .features li{padding-left:26px;position:relative;color:var(--ink)}
+  .features li{padding-left:26px;position:relative}
   .features li::before{content:"✿";position:absolute;left:2px;color:var(--orange);font-size:13px;top:4px}
-  .features b{font-weight:700}
   .btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 26px;border-radius:999px;
-    background:var(--orange);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.05em;margin-top:24px}
+    background:var(--orange);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.05em;
+    margin-top:24px;border:0;cursor:pointer;font:inherit}
   .btn.ghost{background:transparent;color:var(--blue-deep);border:1.5px solid var(--blue);margin-left:10px}
   .take-note{color:var(--muted);font-size:14.5px;margin-top:16px}
+  .center{text-align:center}
 
-  footer{margin-top:64px;padding:34px 0 46px;text-align:center;color:var(--muted);font-size:14px;
+  footer{margin-top:60px;padding:30px 0 44px;text-align:center;color:var(--muted);font-size:14px;
     border-top:1px solid var(--line)}
-  footer .ig{display:inline-block;margin-bottom:10px;color:var(--blue-deep);font-weight:700;text-decoration:none;letter-spacing:.06em;min-height:44px;line-height:44px}
+  footer .ig{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px;
+    color:var(--blue-deep);font-weight:700;text-decoration:none;letter-spacing:.06em}
+  footer .hand{font-family:var(--hand);font-size:23px;color:var(--ink)}
 </style>
 </head>
 <body>
 
-<div class="lang-toggle" role="group" aria-label="Language">
-  <button type="button" data-lang="zh" aria-pressed="true">中文</button>
-  <button type="button" data-lang="en" aria-pressed="false">EN</button>
-</div>
-
-<!-- ★ 改這裡（中文）：站名與介紹在下方 I18N.zh；★ Edit here (English): I18N.en -->
-<header class="hero wrap">
-  <div class="kicker">YOLO · DARE</div>
-  <h1 data-i18n="siteName">金色記憶球儲存站</h1>
-  <p class="subtitle" data-i18n="subtitle">旅遊資訊分享與行程規劃小幫手</p>
-  <p class="soul" data-i18n="soul">Loving the soul I met while solo traveling.</p>
-  <div class="hero-photo" role="img" aria-label="旅行照片">
-    <div class="caption" data-i18n="heroCaption">下一趟，去看海</div>
-  </div>
-  <a class="ig" href="https://www.instagram.com/mt.n.sea/" target="_blank" rel="noopener">Instagram · @mt.n.sea ↗</a>
-</header>
-
-<section class="wrap" id="about">
-  <div class="sec-head">
-    <div class="kicker">ABOUT</div>
-    <h2 data-i18n="aboutTitle">關於我</h2>
-  </div>
-  <div class="about">
-    <div class="avatar">✿</div>
-    <p data-i18n="about1">嗨，我是 Charlotte。喜歡海、山和老城的街道，旅行時最在意食衣住行的小細節：一間好睡的住宿、一條慢慢走的路、一頓值得記住的晚餐。</p>
-    <p data-i18n="about2">每趟旅行，我都把回憶收進一顆金色記憶球裡：一段短片、一本手冊，和走過的每一個地方。也把實用的旅遊資訊和行程規劃方法，分享給想出發的你。</p>
-    <blockquote class="quote">
-      <p data-i18n="quote">「我不知道你的故事會走向哪裡，但我們從不停止選擇自己想成為的樣子。」</p>
-      <cite data-i18n="quoteFrom">— 海洋奇緣 2</cite>
-    </blockquote>
-  </div>
-</section>
-
-<section class="wrap" id="trips">
-  <div class="sec-head">
-    <div class="kicker">FOOTPRINTS</div>
-    <h2 data-i18n="tripsTitle">旅遊足跡</h2>
-    <p data-i18n="tripsIntro">每一張卡片是一趟旅行，點進去有短片、每日行程和花費紀錄。</p>
-  </div>
-  <div class="cards">
-    <!-- ★ 新增旅行：複製下面整張卡片，改連結，並在 I18N.zh / I18N.en 各加一組文字 -->
-    <a class="card" href="travel/phuket-2026/">
-      <div class="cover phuket"><span>THAILAND</span></div>
-      <div class="body">
-        <h3 data-i18n="phuketTitle">普吉＋拷叻・海島慢旅行</h3>
-        <div class="meta" data-i18n="phuketMeta">2026.12.20 – 12.27・泰國</div>
-        <p data-i18n="phuketText">出海看 Maya Bay、在 Koh Bon 潛水、老城散步與夜市晚餐。七天的海島日常。</p>
-        <span class="more" data-i18n="phuketMore">看這趟旅行 →</span>
-      </div>
-    </a>
-    <div class="card">
-      <div class="cover soon"><span>COMING SOON</span></div>
-      <div class="body">
-        <h3 data-i18n="soonTitle">下一趟，準備中</h3>
-        <div class="meta" data-i18n="soonMeta">敬請期待</div>
-        <p data-i18n="soonText">新的足跡正在路上，整理好就放上來。</p>
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="brand" type="button" data-goto="home" aria-label="Home">
+      <span class="dot">✿</span><span data-i18n="brand">金色記憶球</span>
+    </button>
+    <nav class="tabs" aria-label="Site">
+      <button type="button" data-goto="pin" aria-current="false" data-i18n="navPin">旅遊足跡</button>
+      <button type="button" data-goto="about" aria-current="false" data-i18n="navAbout">關於我</button>
+      <button type="button" data-goto="template" aria-current="false" data-i18n="navTemplate">模板</button>
+    </nav>
+    <div class="top-actions">
+      <a class="ig-link" href="https://www.instagram.com/mt.n.sea/" target="_blank" rel="noopener">IG · @mt.n.sea</a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
   </div>
-</section>
+</header>
 
-<section class="wrap" id="template">
-  <div class="sec-head">
-    <div class="kicker">TEMPLATE</div>
-    <h2 data-i18n="templateTitle">旅行手冊模板</h2>
-    <p data-i18n="templateIntro">我每趟旅行用的手冊，做成了可以自由取用的模板。複製一份，換上你的行程就能用。</p>
+<!-- ★ 改這裡（中文）：站名與介紹在下方 I18N.zh；★ Edit here (English): I18N.en -->
+<main>
+  <!-- Home: hero + latest trips (typical travel-blog front page) -->
+  <div class="view" id="view-home">
+    <div class="hero wrap">
+      <div class="kicker">YOLO · DARE</div>
+      <h1 data-i18n="siteName">金色記憶球儲存站</h1>
+      <p class="subtitle" data-i18n="subtitle">旅遊資訊分享與行程規劃小幫手</p>
+      <p class="soul" data-i18n="soul">Loving the soul I met while solo traveling.</p>
+      <div class="hero-photo" role="img" aria-label="旅行照片">
+        <div class="caption" data-i18n="heroCaption">下一趟，去看海</div>
+      </div>
+    </div>
+    <section class="wrap">
+      <div class="sec-head">
+        <div class="kicker">LATEST</div>
+        <h2 data-i18n="latestTitle">最近的旅行</h2>
+        <p data-i18n="latestIntro">剛收進記憶球裡的旅程，點進去先看短片，再慢慢看行程。</p>
+      </div>
+      <div class="cards" id="latestCards"></div>
+      <div class="center">
+        <button class="btn ghost" type="button" data-goto="pin" data-i18n="viewAll">看全部足跡 →</button>
+      </div>
+    </section>
   </div>
-  <div class="template-box">
-    <ul class="features">
-      <li data-i18n-html="feat1"><b>旅行短片開場</b>：每趟旅行先放一段 vlog，再看行程</li>
-      <li data-i18n-html="feat2"><b>每日行程分頁</b>：時間軸、交通段、備選景點、實際去了標記</li>
-      <li data-i18n-html="feat3"><b>心情雜記</b>：每天寫一點，照片和回憶一起收好</li>
-      <li data-i18n-html="feat4"><b>打包清單</b>：勾選進度、自訂項目，出發前不漏東西</li>
-      <li data-i18n-html="feat5"><b>費用・時刻表</b>：交通班次與提醒，手機上直接編輯</li>
-      <li data-i18n-html="feat6"><b>記帳與分帳</b>：分類比例圓餅圖、現金錢包、旅伴結算</li>
-      <li data-i18n-html="feat7"><b>訂金不重複算</b>：總額只算一次，訂金和尾款是付款紀錄</li>
-      <li data-i18n-html="feat8"><b>手機優先</b>：RWD 版面，紀錄存在自己的手機裡，離線也能開</li>
-    </ul>
-    <a class="btn" href="travel/template/" data-i18n="templateBtn">看模板範例</a>
-    <a class="btn ghost" href="https://github.com/shaoyu22/yolo.dare" target="_blank" rel="noopener" data-i18n="githubBtn">到 GitHub 取用</a>
-    <p class="take-note" data-i18n-html="takeNote">取用方式：到 GitHub 複製 <b>travel/template</b> 資料夾，改名成你的旅行，照檔案裡的標記換上標題、日期和行程，部署到 GitHub Pages 就完成了。</p>
+
+  <!-- Pin on Earth: all trip cards -->
+  <div class="view" id="view-pin">
+    <section class="wrap">
+      <div class="sec-head">
+        <div class="kicker">PIN ON EARTH</div>
+        <h2 data-i18n="tripsTitle">旅遊足跡</h2>
+        <p data-i18n="tripsIntro">每一張卡片是一趟旅行，點進去有短片、每日行程和花費紀錄。</p>
+      </div>
+      <ul class="tags" id="tagList"></ul>
+      <div class="cards" id="allCards"></div>
+    </section>
   </div>
-</section>
+
+  <!-- About Me -->
+  <div class="view" id="view-about">
+    <section class="wrap">
+      <div class="sec-head">
+        <div class="kicker">ABOUT ME</div>
+        <h2 data-i18n="aboutTitle">關於我</h2>
+      </div>
+      <div class="about">
+        <div class="avatar">✿</div>
+        <p data-i18n="about1">嗨，我是 Charlotte。喜歡海、山和老城的街道，旅行時最在意食衣住行的小細節：一間好睡的住宿、一條慢慢走的路、一頓值得記住的晚餐。</p>
+        <p data-i18n="about2">每趟旅行，我都把回憶收進一顆金色記憶球裡：一段短片、一本手冊，和走過的每一個地方。也把實用的旅遊資訊和行程規劃方法，分享給想出發的你。</p>
+        <blockquote class="quote">
+          <p data-i18n="quote">「我不知道你的故事會走向哪裡，但我們從不停止選擇自己想成為的樣子。」</p>
+          <cite data-i18n="quoteFrom">— 海洋奇緣 2</cite>
+        </blockquote>
+      </div>
+    </section>
+  </div>
+
+  <!-- Template -->
+  <div class="view" id="view-template">
+    <section class="wrap">
+      <div class="sec-head">
+        <div class="kicker">TEMPLATE</div>
+        <h2 data-i18n="templateTitle">旅行手冊模板</h2>
+        <p data-i18n="templateIntro">我每趟旅行用的手冊，做成了可以自由取用的模板。複製一份，換上你的行程就能用。</p>
+      </div>
+      <div class="template-box">
+        <ul class="features">
+          <li data-i18n-html="feat1"><b>旅行短片開場</b>：每趟旅行先放一段 vlog，再看行程</li>
+          <li data-i18n-html="feat2"><b>每日行程分頁</b>：時間軸、交通段、備選景點、實際去了標記</li>
+          <li data-i18n-html="feat3"><b>心情雜記</b>：每天寫一點，照片和回憶一起收好</li>
+          <li data-i18n-html="feat4"><b>打包清單</b>：勾選進度、自訂項目，出發前不漏東西</li>
+          <li data-i18n-html="feat5"><b>費用・時刻表</b>：交通班次與提醒，手機上直接編輯</li>
+          <li data-i18n-html="feat6"><b>記帳與分帳</b>：分類比例圓餅圖、現金錢包、旅伴結算</li>
+          <li data-i18n-html="feat7"><b>訂金不重複算</b>：總額只算一次，訂金和尾款是付款紀錄</li>
+          <li data-i18n-html="feat8"><b>手機優先</b>：RWD 版面，紀錄存在自己的手機裡，離線也能開</li>
+        </ul>
+        <a class="btn" href="travel/template/" data-i18n="templateBtn">看模板範例</a>
+        <a class="btn ghost" href="https://github.com/shaoyu22/yolo.dare" target="_blank" rel="noopener" data-i18n="githubBtn">到 GitHub 取用</a>
+        <p class="take-note" data-i18n-html="takeNote">取用方式：到 GitHub 複製 <b>travel/template</b> 資料夾，改名成你的旅行，照檔案裡的標記換上標題、日期和行程，部署到 GitHub Pages 就完成了。</p>
+      </div>
+    </section>
+  </div>
+</main>
 
 <footer>
   <div class="wrap">
     <a class="ig" href="https://www.instagram.com/mt.n.sea/" target="_blank" rel="noopener">Instagram · @mt.n.sea ↗</a>
-    <div data-i18n="footerLine">金色記憶球儲存站・把每一趟旅行，好好收起來</div>
+    <div class="hand" data-i18n="footerLine">金色記憶球儲存站・把每一趟旅行，好好收起來</div>
   </div>
 </footer>
 
 <script>
+/* ★★★ 新增旅行改這裡：複製一整組 { ... }，改 href 和中英文文字就好。
+   ★★★ Add a trip here: copy one whole { ... } block, change href and texts.
+   cover 是卡片封面漸層；之後想換照片，把 cover 改成照片路徑並看教學。 */
+var TRIPS = [
+  {
+    href: 'travel/phuket-2026/',
+    place: 'THAILAND',
+    cover: 'linear-gradient(155deg,#f6d9a0 0%,#e8a56b 40%,#46677c 100%)',
+    zh: { title: '普吉＋拷叻・海島慢旅行', meta: '2026.12.20 – 12.27・泰國',
+          text: '出海看 Maya Bay、在 Koh Bon 潛水、老城散步與夜市晚餐。七天的海島日常。',
+          more: '看這趟旅行 →' },
+    en: { title: 'Phuket + Khao Lak — an island slow trip', meta: 'Dec 20–27, 2026 · Thailand',
+          text: 'Island hopping to Maya Bay, diving at Koh Bon, old-town walks and night-market dinners. Seven slow days by the sea.',
+          more: 'See this trip →' }
+  },
+  {
+    href: '',
+    place: 'COMING SOON',
+    cover: 'linear-gradient(155deg,#e9dcc3,#c9b48c 60%,#8a7a66)',
+    zh: { title: '下一趟，準備中', meta: '敬請期待',
+          text: '新的足跡正在路上，整理好就放上來。', more: '' },
+    en: { title: 'Next trip, in the making', meta: 'Coming soon',
+          text: 'New footprints are on their way — they will appear here once they are ready.', more: '' }
+  }
+];
+
 /* ★ 改這裡（中文）：zh 裡的每一句；★ Edit here (English): every line in en.
    兩邊的 key 要一樣，改文字就好，不要刪 key。 */
 var I18N = {
   zh: {
     pageTitle: '金色記憶球儲存站 — The Golden Memory Archive',
     metaDesc: '金色記憶球儲存站 — 旅遊資訊分享與行程規劃小幫手',
+    brand: '金色記憶球',
+    navPin: '旅遊足跡',
+    navAbout: '關於我',
+    navTemplate: '模板',
     siteName: '金色記憶球儲存站',
     subtitle: '旅遊資訊分享與行程規劃小幫手',
     soul: 'Loving the soul I met while solo traveling.',
     heroCaption: '下一趟，去看海',
+    latestTitle: '最近的旅行',
+    latestIntro: '剛收進記憶球裡的旅程，點進去先看短片，再慢慢看行程。',
+    viewAll: '看全部足跡 →',
     aboutTitle: '關於我',
     about1: '嗨，我是 Charlotte。喜歡海、山和老城的街道，旅行時最在意食衣住行的小細節：一間好睡的住宿、一條慢慢走的路、一頓值得記住的晚餐。',
     about2: '每趟旅行，我都把回憶收進一顆金色記憶球裡：一段短片、一本手冊，和走過的每一個地方。也把實用的旅遊資訊和行程規劃方法，分享給想出發的你。',
@@ -225,13 +313,7 @@ var I18N = {
     quoteFrom: '— 海洋奇緣 2',
     tripsTitle: '旅遊足跡',
     tripsIntro: '每一張卡片是一趟旅行，點進去有短片、每日行程和花費紀錄。',
-    phuketTitle: '普吉＋拷叻・海島慢旅行',
-    phuketMeta: '2026.12.20 – 12.27・泰國',
-    phuketText: '出海看 Maya Bay、在 Koh Bon 潛水、老城散步與夜市晚餐。七天的海島日常。',
-    phuketMore: '看這趟旅行 →',
-    soonTitle: '下一趟，準備中',
-    soonMeta: '敬請期待',
-    soonText: '新的足跡正在路上，整理好就放上來。',
+    tags: ['海島', '潛水', '老城散步', '夜市', '獨旅'],
     templateTitle: '旅行手冊模板',
     templateIntro: '我每趟旅行用的手冊，做成了可以自由取用的模板。複製一份，換上你的行程就能用。',
     feat1: '<b>旅行短片開場</b>：每趟旅行先放一段 vlog，再看行程',
@@ -250,24 +332,25 @@ var I18N = {
   en: {
     pageTitle: 'The Golden Memory Archive — yolo.dare',
     metaDesc: 'The Golden Memory Archive — travel stories, practical guides, and a helper for planning your next journey',
+    brand: 'Golden Memory',
+    navPin: 'Pin on Earth',
+    navAbout: 'About Me',
+    navTemplate: 'Template',
     siteName: 'The Golden Memory Archive',
     subtitle: 'Travel stories, practical guides, and a little helper for planning your next journey.',
     soul: 'Loving the soul I met while solo traveling.',
     heroCaption: 'Next stop: the sea',
-    aboutTitle: 'About me',
+    latestTitle: 'Latest journeys',
+    latestIntro: 'Freshly tucked into a memory orb — open one for the film first, then the itinerary.',
+    viewAll: 'See all footprints →',
+    aboutTitle: 'About Me',
     about1: "Hi, I'm Charlotte. I love the sea, the mountains, and old-town streets — and on the road I care about the small things: a good night's sleep, a street worth wandering, a dinner worth remembering.",
     about2: 'Every trip, I tuck the memories into a golden memory orb: a short film, a little handbook, and every place my feet have been. I also share the practical details and planning tricks, for anyone about to set off.',
     quote: '"I can\'t see where your story leads, but we never stop choosing who we are."',
     quoteFrom: '— Moana 2',
-    tripsTitle: 'Footprints',
+    tripsTitle: 'Pin on Earth',
     tripsIntro: 'Each card is one journey — open it for the film, the day-by-day itinerary, and what it cost.',
-    phuketTitle: 'Phuket + Khao Lak — an island slow trip',
-    phuketMeta: 'Dec 20–27, 2026 · Thailand',
-    phuketText: 'Island hopping to Maya Bay, diving at Koh Bon, old-town walks and night-market dinners. Seven slow days by the sea.',
-    phuketMore: 'See this trip →',
-    soonTitle: 'Next trip, in the making',
-    soonMeta: 'Coming soon',
-    soonText: 'New footprints are on their way — they will appear here once they are ready.',
+    tags: ['Islands', 'Diving', 'Old towns', 'Night markets', 'Solo travel'],
     templateTitle: 'Travel Handbook Template',
     templateIntro: 'The handbook I use on every trip, turned into a template anyone can take. Copy it, swap in your itinerary, and go.',
     feat1: '<b>Vlog first</b>: every trip opens with a short film, then the itinerary',
@@ -285,8 +368,54 @@ var I18N = {
   }
 };
 
+var currentLang = 'zh';
+var currentView = 'home';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+}
+function cardHTML(trip, lang) {
+  var t = trip[lang] || trip.zh;
+  var inner =
+    '<div class="cover" style="background:' + esc(trip.cover) + '"><span>' + esc(trip.place) + '</span></div>' +
+    '<div class="body"><h3>' + esc(t.title) + '</h3>' +
+    '<div class="meta">' + esc(t.meta) + '</div>' +
+    '<p>' + esc(t.text) + '</p>' +
+    (t.more ? '<span class="more">' + esc(t.more) + '</span>' : '') + '</div>';
+  return trip.href
+    ? '<a class="card" href="' + esc(trip.href) + '">' + inner + '</a>'
+    : '<div class="card">' + inner + '</div>';
+}
+function renderCards() {
+  document.getElementById('latestCards').innerHTML =
+    TRIPS.slice(0, 3).map(function (t) { return cardHTML(t, currentLang); }).join('');
+  document.getElementById('allCards').innerHTML =
+    TRIPS.map(function (t) { return cardHTML(t, currentLang); }).join('');
+  document.getElementById('tagList').innerHTML =
+    (I18N[currentLang].tags || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+}
+
+function showView(name) {
+  if (['home', 'pin', 'about', 'template'].indexOf(name) < 0) name = 'home';
+  currentView = name;
+  document.querySelectorAll('.view').forEach(function (v) {
+    v.classList.toggle('active', v.id === 'view-' + name);
+  });
+  document.querySelectorAll('.tabs button').forEach(function (btn) {
+    btn.setAttribute('aria-current', btn.getAttribute('data-goto') === name ? 'page' : 'false');
+  });
+  if (location.hash !== '#' + name) {
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+  }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-goto]').forEach(function (el) {
+  el.addEventListener('click', function () { showView(el.getAttribute('data-goto')); });
+});
+
 function applyLang(lang) {
   if (!I18N[lang]) lang = 'zh';
+  currentLang = lang;
   var dict = I18N[lang];
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
   document.title = dict.pageTitle;
@@ -303,6 +432,7 @@ function applyLang(lang) {
   document.querySelectorAll('.lang-toggle button').forEach(function (btn) {
     btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
   });
+  renderCards();
   try { localStorage.setItem('yolo-lang', lang); } catch (e) {}
 }
 document.querySelectorAll('.lang-toggle button').forEach(function (btn) {
@@ -311,6 +441,9 @@ document.querySelectorAll('.lang-toggle button').forEach(function (btn) {
 var savedLang = 'zh';
 try { savedLang = localStorage.getItem('yolo-lang') || 'zh'; } catch (e) {}
 applyLang(savedLang);
+var startView = (location.hash || '').replace('#', '');
+if (startView === 'trips') startView = 'pin';
+showView(startView || 'home');
 </script>
 
 </body>
