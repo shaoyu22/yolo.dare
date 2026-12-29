@@ -14,7 +14,7 @@ This is my travel journal and trip-planning helper. Every journey becomes a smal
 ## Highlights
 
 - **Vlog-first trip pages** — each journey opens with a short film, then unfolds into the itinerary
-- **Korean literary style** — earth tones with warm orange, yellow, and blue; serif headings, generous whitespace, mobile-first responsive layout
+- **Korean literary style** — earth tones with warm orange, yellow, and blue; handwritten-style headings (Caveat + Zhi Mang Xing), generous whitespace, mobile-first responsive layout
 - **One trip, one file** — each handbook is a single self-contained HTML file; no install, no database, works offline
 - **Your records stay on your phone** — checklists, expenses, and journal entries live in browser localStorage, never uploaded to a server
 - **Bilingual homepage** — switch between 中文 and English; your choice is remembered
