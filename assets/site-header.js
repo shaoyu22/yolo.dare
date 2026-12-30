@@ -44,7 +44,7 @@
   var html =
     '<header class="site-topbar"><div class="site-topbar-in">' + brand +
     '<nav class="site-tabs" aria-label="Site">' +
-      tab('pin', 'pin') + tab('about', 'about') + tab('template', 'template') +
+      tab('template', 'template') + tab('pin', 'pin') + tab('about', 'about') +
     '</nav>' +
     '<div class="site-actions">' +
       '<a class="site-ig" href="https://www.instagram.com/mt.n.sea/" target="_blank" rel="noopener">IG · @mt.n.sea</a>' +
@@ -72,8 +72,8 @@
     return '<a href="' + href + '">' + inner + '</a>';
   }
   var bottomHtml = '<nav class="site-bottomnav" aria-label="Site">' +
-    bottomItem('home', 'home') + bottomItem('pin', 'pin') +
-    bottomItem('about', 'about') + bottomItem('template', 'template') + '</nav>';
+    bottomItem('home', 'home') + bottomItem('template', 'template') +
+    bottomItem('pin', 'pin') + bottomItem('about', 'about') + '</nav>';
   document.body.insertAdjacentHTML('beforeend', bottomHtml);
 
 
