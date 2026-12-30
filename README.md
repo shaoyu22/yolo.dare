@@ -69,13 +69,15 @@ More trips will be added over time — one card, one folder, one handbook each.
 
 ```
 .
-├── index.html                  # Homepage: intro, footprints, template (中文／EN toggle)
-├── README.md
+yolo.dare/
+├── index.html              ← Homepage: intro, footprints, template (中文／EN toggle)
+├── assets/                 ← Shared header＋template（one time for whole site）
+│   ├── site.css
+│   └── site-header.js
 └── travel/
-    ├── phuket-2026/
-    │   └── index.html          # Phuket + Khao Lak handbook
-    └── template/
-        └── index.html          # Travel handbook template (Kyoto sample, free to use)
+    ├── template/index.html       ← template（start point for shared travel site）
+    ├── phuket-2026/               ← Phuket + Khao Lak handbook（index.html＋vlog.mp4）
+    └── 之後的旅行/index.html      ← Each file for a trip
 ```
 
 ## License
