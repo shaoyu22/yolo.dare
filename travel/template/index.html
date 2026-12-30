@@ -8,7 +8,7 @@
 <title>京都三日旅遊手冊（模板範例）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=ZCOOL+KuaiLe&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/site.css">
 <style>
   :root{
@@ -549,6 +549,13 @@
   .vlog-meta .vlog-kicker{font-size:12px;letter-spacing:.28em;opacity:.9}
   .vlog-meta .vlog-title{font-family:"Noto Serif TC",serif;font-size:clamp(20px,5vw,27px);font-weight:600;margin-top:2px}
   .vlog-meta .vlog-sub{font-size:14px;opacity:.92;margin-top:2px}
+
+  .vlog-frame{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#20303a;box-shadow:var(--shadow)}
+  .vlog-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .vlog-caption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:0 4px}
+  .vlog-caption .vlog-kicker{font-size:12px;letter-spacing:.28em;color:var(--muted)}
+  .vlog-caption .vlog-title{font-size:clamp(20px,5vw,27px);line-height:1.3}
+  .vlog-caption .vlog-sub{font-size:14px;color:var(--muted)}
   .vlog-note{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 2px;letter-spacing:.06em}
 
   /* v3: back-to-home + handwritten headings (body text stays readable sans) */
@@ -556,9 +563,9 @@
   .back-home a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:7px 16px;
     border:1.5px solid var(--opt-line,#d9a441);border-radius:999px;text-decoration:none;
     font-weight:700;font-size:15px;color:inherit;background:rgba(255,253,248,.75)}
-  .back-home a span{font-family:"Caveat","ZCOOL KuaiLe",cursive;font-size:19px;font-weight:600;opacity:.75}
+  .back-home a span{font-family:"Caveat","LXGW WenKai TC",cursive;font-size:19px;font-weight:600;opacity:.75}
   h1,h2,h3,.day-head h2,.vlog-meta .vlog-title{
-    font-family:"Caveat","ZCOOL KuaiLe","PingFang TC",cursive !important;
+    font-family:"Caveat","LXGW WenKai TC","PingFang TC",cursive !important;
     font-weight:400;letter-spacing:.01em;line-height:1.3;overflow-wrap:break-word}
   header h1{font-size:clamp(34px,8vw,44px);line-height:1.2}
 </style>
@@ -652,16 +659,23 @@ nav.tabs{top:96px}
     </div>
   </div>
 </header>
-<!-- ★ vlog 區：影片連結改最下方 script 裡的 VLOG_URL，封面圖可換 .vlog-cover 的 background -->
+<!-- ★ vlog 區：把你的橫式短片改名 vlog.mp4 放進這個資料夾（跟 index.html 同一層），
+     再把下面 placeholder 那段換成這段影片播放器：
+     <div class="vlog-frame"><video src="vlog.mp4" poster="cover.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
+     之後換影片只要同名覆蓋 vlog.mp4，不用改程式碼。 -->
 <section class="vlog">
-  <a class="vlog-cover" id="vlogLink" href="#" aria-label="播放旅行 vlog">
-    <span class="vlog-play">▶</span>
-    <span class="vlog-meta">
+  <div class="vlog-frame">
+    <a class="vlog-cover" href="#" onclick="return false" aria-label="旅行 vlog 封面範例" style="position:absolute;inset:0;aspect-ratio:auto">
+      <span class="vlog-play">▶</span>
+    </a>
+  </div>
+  <div class="vlog-caption">
+    <div>
       <span class="vlog-kicker">TRAVEL VLOG</span>
       <div class="vlog-title">京都三日・旅行短片</div>
-      <div class="vlog-sub">範例封面・換成你的 vlog</div>
-    </span>
-  </a>
+    </div>
+    <div class="vlog-sub">範例封面・換成你的 vlog.mp4</div>
+  </div>
   <p class="vlog-note">先看一小段旅行短片，再慢慢往下看行程</p>
 </section>
 
@@ -976,7 +990,7 @@ nav.tabs{top:96px}
 /* ============================================================
    ★★★ 模板編輯區地圖（改旅行內容看這裡就好）★★★
    1. 頁首標題／日期／路線：改上方 <header> 裡的文字
-   2. vlog 連結：改檔案最下方 VLOG_URL
+   2. vlog 影片：把橫式短片改名 vlog.mp4 放進本資料夾，依 vlog 區註解換上播放器
    3. 每日行程：改下面 var DAYS（一天一個 { }，複製貼上增減天數）
    4. 費用・時刻表：改 var COST_HTML（也可以上線後在手機上按「編輯」）
    5. 打包清單：改 var PACK_GROUPS
@@ -2129,16 +2143,6 @@ function syncTabs(){
 })();
 </script>
 
-<script>
-/* ★★★ 改這裡：把 vlog 連結貼進引號（YouTube / IG / 其他影片連結都可以）。
-   留空時封面照常顯示，點了不會跳轉。 */
-var VLOG_URL = "";
-(function(){
-  var a = document.getElementById('vlogLink');
-  if (!a) return;
-  if (VLOG_URL) { a.href = VLOG_URL; a.target = '_blank'; a.rel = 'noopener'; }
-  else { a.addEventListener('click', function(e){ e.preventDefault(); }); }
-})();
-</script>
+<!-- vlog 影片檔：把 vlog.mp4 放在本資料夾，依上方註解換上播放器 -->
 </body>
 </html>
