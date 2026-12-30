@@ -1,4 +1,4 @@
-# The Golden Memory Archive — yolo.dare
+# The Golden Memory Vault — yolo.dare
 
 **Travel stories, practical guides, and a reusable travel-handbook template — every trip kept like a golden memory.**
 
@@ -84,4 +84,4 @@ The template is free to use and adapt — make a handbook that feels like your o
 
 ---
 
-金色記憶球儲存站 — 旅遊資訊分享與行程規劃小幫手。網站首頁可切換中文／English。
+金色記憶球寶庫 — 旅遊資訊分享與行程規劃小幫手。網站首頁可切換中文／English。
